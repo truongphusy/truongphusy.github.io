@@ -1,0 +1,156 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Inflation | Cryptocurrency Education | Sy Truong</title><script>// Sy Truong | Chapman reference v1.0
+window.SyArt = (() => {
+const pen=(d,w=2.7,f='none')=>'<path d="'+d+'" stroke-width="'+w+'" fill="'+f+'"/>'
+const group=(x,y,s,body,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+body+'</g>'
+const svg=(w,h,c)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" stroke="#111" fill="none" stroke-linejoin="round" stroke-linecap="round">'+c+'</svg>'
+const alphabet={
+m:'M1 16V6L1 9Q5 2 5 10V16V9Q10 2 10 10V16',A:'M0 16L5 0Q7 6 10 16M2 11L8 10',B:'M1 16V0C12 -1 11 7 2 7Q15 7 9 14Q7 16 1 16',C:'M10 2C-2 -8 -3 24 10 14',D:'M1 0L1 16C14 16 13 0 1 0',E:'M10 0L1 0L0 16H10M1 8L8 7',F:'M1 16V0H10M2 8L8 7',G:'M10 2C0 -7 -4 19 6 16Q11 15 10 8H6',H:'M0 0L0 16M10 0L9 16M0 8L10 7',I:'M1 0H9M5 0V16M1 16H9',J:'M2 0H10M8 1V12Q6 20 0 13',K:'M1 0L0 16M10 0L1 9L10 16',L:'M1 0L0 16L10 16',M:'M0 16L1 0L5 10L10 0L11 16',N:'M0 16V0L10 16V0',O:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0',P:'M1 16V0C13 -2 13 10 1 9',Q:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0M6 12L11 17',R:'M1 16V0C14 -1 12 9 1 8L10 16',S:'M10 2C3 -4 -5 5 5 8C16 12 6 20 0 14',T:'M0 0H10M5 1L4 16',U:'M0 0Q-2 17 5 16Q11 17 10 0',V:'M0 0L5 16L10 0',W:'M0 0L2 16L6 6L9 16L11 0',X:'M0 0L10 16M10 0L0 16',Y:'M0 0L5 8L10 0M5 8V16',Z:'M0 0L10 0L0 16H10',
+0:'M5 0C-1 0 -1 16 5 16C12 16 11 0 5 0',1:'M1 4L6 0V16M1 16H10',2:'M0 4C3 -5 19 0 0 16H10',3:'M0 2C9 -4 13 6 4 7C15 7 10 20 0 14',4:'M7 0L0 10H10M8 5V16',8:'M5 8C-9 0 18 -5 5 8C-10 19 19 19 5 8','+':'M0 8H10M5 3V13','-':'M1 8L9 8','=':'M0 6H10M0 11H10','/':'M10 0L0 16','·':'M5 8L5 9','?':'M1 3Q4 -2 9 2Q12 6 5 9V11M5 15V16','&':'M10 10Q4 20 1 14C-2 10 12 4 7 1C0 -3 -2 6 11 16'}
+function txt(str,x,y,h=16,limit=296){
+let s=Math.min(h/16,limit/(str.length*14-4))
+return group(x-(str.length*14-4)*s/2,y,s,[...str].map((c,i)=>c==' '?'':group(i*14,Math.sin(i*7)*.48,1,pen(alphabet[c],1.88),Math.cos(i*11)*2.7)).join(''))}
+function line(t,h=18){let w=t.length*14+14;return svg(w,26,txt(t,w/2,5,16,w))}
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const hatch=(x,y,n,h,step=3)=>many(n,i=>pen('M'+(x+i*step)+' '+(y+Math.sin(i))+'l'+(-h*.46)+' '+h,1.1))
+const arrow=pen('M3 17Q21 14 48 16M36 6L49 16L36 24',3.4)
+Object.assign(alphabet,{
+"5":"M10 0H2L1 7C13 2 13 21 0 14","6":"M9 1Q1 -2 1 11C1 19 11 17 10 11Q9 5 1 9","7":"M0 0H10L3 16","9":"M9 7C-2 15 -2 -2 6 0Q13 1 6 16",
+".":"M5 15V16","'":"M5 0L4 4","%":"M0 16L10 0M2 0C-1 0 -1 5 2 5S5 0 2 0M8 11C5 11 5 16 8 16S11 11 8 11",
+"²":"M1 1C7 -6 11 0 1 6H9","ε":"M10 5C1 1 -2 10 6 10C-3 10 0 20 10 15","y":"M0 4L5 15M10 4L3 21","x":"M0 5L10 16M10 5L0 16","b":"M1 0V16M1 9C12 -4 13 23 1 15","c":"M10 6C0 0 -4 21 10 15"})
+const shade=(x,y,n)=>hatch(x,y,n,5,4)
+const oval=(x,y,w,h,f='white')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+f+'" stroke-width="2.1"/>'
+const drop=(x,y,s=1)=>group(x,y,s,pen('M0 0C-2 8 -14 17 -7 24C1 33 13 24 7 14Z',2.3,'white')+pen('M-4 17Q-6 21 -2 23',1.4))
+function tube(x,y,s,id='',level=57,style=0){
+let t=pen('M-19 2L-18 104C-18 132 18 132 18 104L19 2',2.9,'white')+oval(0,1,21,4)+pen('M-12 11L-12 45M13 23L13 56',1.3)
+if(level)t+=pen('M-17 '+level+'q15 5 34 0',2)+hatch(-7,level+6,8,14)+pen('M-13 87Q-15 111 -8 114',1.4)
+if(style==1)t+=many(7,i=>oval(10*Math.sin(i*4),68+7*i,2+i%3,3,'#333'))
+if(style==2)t+=pen('M-16 58q15 4 32 0M-16 61q14 4 32 0M-16 64q15 4 32 0',2.5)
+return group(x,y,s,t+txt(id,0,17,18,29))}
+const mortar=pen('M53 76Q55 126 111 150L103 163Q148 170 198 163L190 149Q243 126 249 76Z',3,'white')+oval(151,76,98,19)+pen('M71 78Q86 71 94 78L110 70L124 79L139 72L167 83L193 77L226 81Q157 101 71 78Z',2,'white')+pen('M145 89Q144 75 163 66L220 5C240 -8 258 11 242 25L180 80L175 90Q160 94 145 89Z',3,'white')+pen('M179 72L232 24M68 99Q84 133 117 140',1.6)+hatch(200,101,11,23)+shade(104,169,26)+txt('FOOD',146,111,15)
+const rack=(labels)=>labels.map((v,i)=>tube(150+(i-(labels.length-1)/2)*Math.min(60,265/labels.length),23,labels.length>5?.81:1.05,v)).join('')+pen('M20 93L280 92V105L20 106ZM24 106L23 158L277 157V105M20 158V166H280V157Z',2.4,'white')+shade(25,170,64)
+function bean(x,y,s,k,a){return group(x,y,s,pen('M-16 -4C-12 -16 7 -14 15 -4C23 6 12 18 3 10Q0 5 -6 8C-14 11 -20 3 -16 -4Z',2,k===2?'#171717':'white')+pen('M-6 5Q0 1 5 6',1.4,k==2?'white':'none')+(k===0?hatch(-8,-8,7,10):k===3?pen('M-13 -2l5 -4 2 4 -3 3ZM0 -9l5 1 -2 4ZM7 -2l5 2 -3 4ZM9 7l3 1 -1 2Z',1,'black'):k===2?'<path d="M-11 -4Q-7 -9 0 -8" stroke="white" stroke-width="2"/>':''),a)}
+function field(n){return pen('M24 150L79 40L228 39L277 151L24 150',2.4)+many(4,i=>group([24,79,228,277][i],[150,40,39,151][i],1,pen('M-3 8L-4 -21L0 -30L4 -21L3 8Z',2,'white')+pen('M-3 -21H3M1 -20L1 7',1.2)))+many(n,i=>{let y=49+Math.floor(i/10)*13+4*Math.sin(i*213);return bean(150+(i%10-4.5)*(15+(y-40)*.07)+Math.sin(i*51)*3,y,.32,i%4,i*133)})+hatch(36,155,57,5,4)}
+
+const osmosis=pen('M51 19L57 147Q151 163 244 148L251 19L265 10L42 11ZM53 60Q105 53 147 61T248 60',3)+pen('M148 14L150 152M155 14L157 152',1.8)+many(14,i=>oval(74+i%4*19,79+Math.floor(i/4)*19,3,3,'black'))+many(4,i=>oval(184+i%2*35,90+Math.floor(i/2)*36,3,3,'black'))+group(182,56,1.1,arrow,180)+shade(60,157,46)
+const plate=pen('M34 34L268 33L285 142L20 143ZM20 143L22 158L283 157L285 142',3,'white')+many(24,i=>oval(53+(i%6)*39,49+Math.floor(i/6)*26,13,9))+hatch(38,147,80,8)+shade(34,162,59)
+const leaf=pen('M48 164C116 121 179 66 240 15M80 142Q66 63 148 44Q218 26 248 7Q241 145 80 142Z',3)+many(5,i=>group(98+i*26,128-i*21,[.72,.81,.74,.56,.34][i],pen('M-1 -2Q-2 -26 9 -48M2 0Q33 5 59 -4',2.1),-5))+many(15,i=>pen('M'+(93+i*5)+' '+(128-i*4)+'l-2 -16',1.1))
+const yeast=many(5,i=>group([78,139,218,106,188][i],[62,54,73,135,132][i],1,oval(0,0,29,33)+oval(0,1,24,27)+oval(-6,4,9,11)+oval(18,-27,14,15)+oval(19,-27,9,10)+hatch(10,1,4,13),[30,-40,22,-75,90][i]))
+const helix=many(2,j=>group(0,0,1,pen('M25 45C75 45 78 137 147 137S221 45 275 45',4),0).replace('translate(0 0) rotate(0) scale(1)',j?'translate(300 182) rotate(180)':'translate(0 0)'))+many(23,i=>{let x=29+11*i,h=44*Math.cos((x-25)*Math.PI/125);return pen('M'+x+' '+(91-h)+'v'+2*h,2.1)})
+const gel=pen('M49 16L249 15L253 154L46 155ZM46 155L53 164H257L253 154',3)+many(5,i=>group(62+i*38,28,1,pen('M0 0h22v10H0Z',2)+[0,1,2,3].map(j=>pen('M2 '+(22+j*26+Math.round(9*Math.sin(i*2+j)))+'h18',5)).join('')))+shade(55,167,51)
+const dish=oval(150,102,113,62)+oval(150,84,113,62)+oval(150,84,104,54)+many(3,i=>group([100,159,206][i],[81,107,68][i],1,oval(0,0,26-i*3,17-i*2)+oval(0,0,8,5,'#333')))+many(29,i=>oval(150+94*Math.cos(i*.83),84+45*Math.sin(i*.83),1.4,1.4,'black'))+shade(109,166,21)
+const cell=oval(150,90,103,77)+oval(150,90,97,71)+many(2,i=>many(3,j=>pen('M'+(70+i*160)+' 90L150 '+(48+42*j),1.5)))+many(3,i=>group(150,48+i*42,1,pen('M-12 -13L12 13M-11 13L11 -13',6),i*14-15))+oval(70,90,5,5,'black')+oval(230,90,5,5,'black')
+const talk=pen('M151 134L104 169M150 134L198 169M151 134V169M42 11H259V132H42Z',3,'white')+pen('M34 7H267V18H34ZM37 130H264V139H37Z',3,'white')+group(36,38,.44,dish)+pen('M171 41V110H244M182 108V90H194V109M203 109V53H215V109M225 109V74H237V109',2.7)
+const icons=[field(80),mortar,osmosis,rack(['A','B','C']),plate,leaf,yeast,helix,gel,dish,cell,talk]
+
+function tile(art,top,bottom){
+  return svg(342,217,group(51,1,.80,art)+txt(top,171,151,15,310)+txt(bottom,171,180,19,319))
+}
+return {pen,group,svg,alphabet,txt,line,many,hatch,shade,oval,drop,tube,arrow,tile,icons};
+})();
+</script><style>
+*{box-sizing:border-box}body{margin:0;color:#111;background:white}svg{width:100%;display:block}main{width:min(95%,1100px);margin:auto;padding:clamp(24px,4vw,54px) 0 48px}header{text-align:center;margin-bottom:clamp(20px,3vw,42px)}h1,p{margin:0 auto}h1{width:min(92%,740px)}p{width:min(78%,456px);margin-top:7px}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.6vw,34px) 1%}a{display:block;color:inherit;text-decoration:none}a:focus-visible{outline:2px dashed;outline-offset:3px}a svg{pointer-events:none}@media(max-width:650px){nav{grid-template-columns:1fr;justify-items:center;gap:25px}a{width:min(88%,325px)}main{padding-top:30px}p{width:94%}h1{width:99%}header{margin-bottom:28px}}
+main{max-width:945px;padding:14px 0}header{margin-bottom:4px}h1{width:min(50%,270px)}p{width:min(90%,410px);margin:0 auto}button{border:none;background:white;color:inherit;padding:0;cursor:pointer;display:block;margin:auto;max-width:100%}button:focus-visible{outline:2px dashed;outline-offset:2px}button svg{pointer-events:none}nav{gap:12px 1%}section,.drawing{width:100%}.small{margin-top:4px}.stats{display:flex;align-items:center;justify-content:space-around;max-width:900px;margin:4px auto}.stats>*{width:24%}#bar{background:white;position:sticky;top:0;z-index:1;padding:3px 0}#message{margin:3px auto 6px}#reset{position:absolute;top:14px;right:3%}dialog{padding:25px 12px;border:2px solid #111;width:min(92vw,480px)}dialog::backdrop{background:#ffffffdf}dialog button{margin-top:20px}#summary{max-width:640px;margin:12px auto;text-align:center}#summary button{margin-top:18px}.note{font:16px/1.5 system-ui;margin:18px auto;max-width:540px;text-align:center}footer{margin:22px auto 0;width:190px}@media(max-width:650px){nav{gap:18px}section{max-width:285px}.stats{flex-wrap:wrap}.stats>*{width:45%;max-width:172px}#reset{position:static;margin:8px auto}main{padding-top:10px}#bar{border-bottom:1px solid}header p{width:96%}}@media(min-width:651px) and (max-height:820px){main{max-width:830px}nav{row-gap:5px}}
+main{max-width:1170px;padding-top:20px}header{margin-bottom:14px}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vh,52px) 5%;margin:18px auto 0}section{max-width:none;align-self:start}.pair{display:grid;grid-template-columns:1fr 1fr;gap:9%;position:relative}.either{position:absolute;left:50%;top:37%;width:10%;transform:translate(-50%,-50%);pointer-events:none}button:disabled{cursor:default}.pair button{width:100%}.pair button[aria-pressed=true] svg{stroke-width:1.2}.action{width:56%;margin:auto}.action .small{min-height:30px}#message{min-height:24px;margin:10px auto 0}#bar{padding:4px 0}#summary:empty{display:none}
+@media(max-width:900px){nav{grid-template-columns:1fr 1fr;gap:28px 3%;max-width:545px}.pair{grid-column:1/-1}.action{width:100%}main{padding-top:10px}header{margin-bottom:6px}#message{margin-top:5px}}
+</style><main><header><h1 aria-label="Inflation"></h1></header><div id="bar"><div class="stats"></div><div id="message" role="status"></div></div><nav aria-label="Your budget"></nav><div id="summary"></div><div id="reset"></div><footer aria-label="Professor Sy Truong"></footer></main><dialog aria-labelledby="question"></dialog>
+<script>
+const {pen:P,group:G,svg:S,txt:T,hatch:H,many:M,alphabet:A,line:L}=SyArt
+Object.assign(A,{'$':'M10 3C3 -3 -5 6 5 8C16 10 8 20 0 14M5 -2L5 18',',':'M5 15L3 19','%':'M0 16L10 0M2 1a2 2 0 1 0 .1 0M8 11a2 2 0 1 0 .1 0'})
+const O=(x,y,r,b=r,w=2.7,f='white')=>P('M'+(x-r)+' '+y+'a'+r+' '+b+' 2 1 0 '+2*r+' .3a'+r+' '+b+' 2 1 0 -'+2*r+' -.3',w,f)
+const inked=(d,w=3.25)=>P(d,w,'white'),fine=d=>P(d,1.85),dot=(x,y,r=2.4)=>O(x,y,r,r,1,'#111')
+const ground=fine('M19 159Q103 157 194 159L278 158M63 164Q109 162 154 164M183 163l45 1')
+const pane=inked('M0 0L25 1V29L0 28Z',2.6)+fine('M1 14H24M13 1L12 28M-3 31H28M5 9l4 -6M17 12l5 -8')
+const bush=inked('M-20 0Q-30 -12 -19 -18Q-19 -32 -7 -29Q3 -45 13 -30Q25 -29 22 -15Q34 -12 25 0Z',2.6)+fine('M8 -19q-2 -7 5 -6M-15 -13q4 -6 9 -2')+H(-12,-9,11,8)
+const home=ground+P('M190 58V16L217 18V55M186 16V9L220 11V18Z')+H(198,22,6,12)+inked('M61 154L62 84L123 32L194 86L249 88V154Z')+H(219,93,10,49)+inked('M36 91L121 17L215 33L267 92L195 95L122 32L42 99Z')+P('M122 18L195 95M140 32L213 43M159 51L231 61M176 70L247 79',2.2)+G(196,78,1,H(0,0,18,12),2)+G(72,99,.88,pane)+G(155,99,.88,pane)+G(209,106,.85,pane)+O(122,67,14)+P('M109 67H135M122 54V80M108 151V96H142V151M99 157V151H150V157M116 103H134V119H116Z')+dot(134,132)+H(113,140,9,9)+G(52,157,.96,bush)+G(184,158,.72,bush)+G(246,157,1,bush)+fine('M64 87L122 39L180 94M91 152l-4 -7m6 7l4 -5')
+const flat=ground+inked('M72 155L71 26L185 16L232 37V155Z')+P('M185 17V154M84 24V10H110V21M161 18V6H170V18')+H(224,46,2,13)+H(224,86,2,13)+H(224,126,2,13)+inked('M64 32V22L186 11L239 33V42L184 22Z')+M(3,i=>G(84,39+i*40,1,G(0,0,.79,pane)+G(70,-3,.79,pane)+G(114,1,.66,pane)))+M(2,i=>G(112,34+i*40,1,inked('M3 26V0H31V26')+fine('M17 1V24')+inked('M-5 17H39V30H-5Z',2.4)+M(6,j=>fine('M'+(j*6)+' 18v11'))+P('M-8 32H42')))+inked('M111 157V124H148V157M105 124L111 115H149L155 124Z')+P('M129 126V156')+H(116,128,10,13)+G(70,158,.73,bush)+G(221,158,.7,bush)
+const burger=G(150,86,.98,inked('M-104 32C-110 71 -80 74 -17 74Q85 78 100 60Q108 49 103 29Z')+H(-77,54,52,10)+inked('M-99 11Q-116 15 -111 31Q-113 47 -85 46Q-34 54 8 50Q99 54 111 37Q119 14 97 9Z')+H(-96,27,15,12)+H(10,32,29,11)+fine('M-103 23l6 -3m74 18l5 -2m106 -9l8 -4')+inked('M-105 12L-52 40L-6 19L48 29L102 9L79 0L-93 -3Z')+inked('M-97 -15Q-113 -4 -100 8Q-25 21 93 8Q112 6 99 -16Z')+P('M-87 3Q-46 11 9 7M35 6L87 0',2)+inked('M-98 -31Q-130 -8 -102 -7Q-89 -19 -75 -6Q-66 5 -48 -7Q-35 -16 -19 -5Q-7 6 9 -6Q24 -17 43 -6Q55 1 68 -10Q76 -18 95 -8Q128 -4 100 -30Z')+inked('M-105 -26C-102 -94 85 -111 105 -38Q113 -19 91 -18Q21 -10 -91 -16Q-108 -17 -105 -26Z')+H(-89,-30,61,9)+fine('M-91 -41Q-81 -57 -58 -62M78 -53Q89 -46 93 -37')+M(11,i=>G(-63+(i%6)*25+(i>5?11:0),-49-16*Math.sin(i%6*.62)+(i>5?21:0),1,O(0,0,4,1.4,1.6),i*48)), -4)
+const ramen=G(150,84,1,inked('M-76 -71L74 -72L69 -53Q64 -8 74 50L81 70L-77 73L-71 55Q-61 4 -70 -54Z')+P('M-69 -55L68 -57M-70 55L74 52')+H(-66,-68,33,10,4.1)+H(-66,59,34,9,4.1)+fine('M-64 -49l12 15m-10 75l12 -13M61 -47L53 -35M63 48l-12 -11')+T('RAMEN',0,-45,19)+inked('M-45 7Q-40 34 -15 40V45H16V39Q41 30 45 7Z')+O(0,7,45,8)+P('M-19 -7L49 -22M-14 -4L51 -16')+M(5,i=>G(-18+7*i,-7-i*1.5,1,P('M0 0q-5 4 0 8t0 9',2.1)))+H(-29,19,6,8)+fine('M12 33Q25 29 31 21M-43 -2q-8 -5 0 -11'),-8)
+const wheel=O(0,0,25,26,3.7)+O(0,0,18,18,2.5)+M(5,i=>G(0,0,1,inked('M-2 -3L-5 -16L4 -16L2 -3Z',2),i*72))+O(0,0,5,5,2.2)+fine('M-21 -3Q-20 -14 -12 -18M11 18Q20 12 21 3')
+const car=ground+inked('M19 132L13 111L19 84L14 76L61 78L107 50Q118 41 160 46Q179 47 213 80Q268 85 280 99L276 120L285 130L250 134C248 85 186 90 188 135L108 136C107 87 45 88 46 134Z')+inked('M82 78L112 56Q123 52 136 53L132 79ZM145 53Q166 51 196 80L141 79Z')+H(116,65,6,10)+H(151,60,5,15)+P('M18 89Q125 84 202 88L276 100M136 88L128 122L178 121L194 89M147 96H160M13 112H38M254 120H276M22 79L20 70H8M257 101L275 103L271 112H260Z')+G(78,132,1,wheel)+G(219,132,1,wheel)+fine('M28 100Q70 91 111 98M116 128H178M208 84L248 90M24 121H39M193 102Q219 82 244 104')+H(116,127,21,6)+H(27,91,8,6)+inked('M183 86Q173 70 188 72Q199 77 193 85Z',2.4)
+const bus=ground+inked('M24 135L22 52Q23 26 45 25L211 17Q257 16 266 35L277 98L276 134L215 143L198 141Q194 105 171 106Q147 107 146 138L95 137Q92 103 70 106Q48 107 45 136Z')+P('M209 19Q221 22 221 44L224 141M25 87L221 84M27 97L127 96M199 95L220 94M218 136L275 127M226 96L274 91')+M(4,i=>G(34+i*30,46-i,1,inked('M0 0L23 -1V32L0 33Z',2.6)+H(7,4,4,10)))+inked('M160 98V42L208 40L210 125L201 126Q195 96 160 98Z')+P('M184 42L185 101M161 83L208 81M32 35L196 27')+inked('M226 43L261 42L269 84L228 88Z')+P('M231 79L245 65M250 80L262 68M230 28H254V36H230Z')+G(70,133,.95,wheel)+G(172,133,1,wheel)+O(233,109,5)+O(267,105,5)+H(103,119,13,13)+H(236,119,10,7)+fine('M246 102h12m-12 5h12m-12 5h12M26 111H38V123H26')
+const spire=inked('M-24 0L-24 -75L-30 -84H30L24 -75L24 0Z')+inked('M-34 -85Q-13 -104 0 -148Q10 -109 34 -85Z')+P('M0 -146V-172L28 -164L1 -156M-24 -75H24M-6 -39V-59Q0 -72 6 -59V-39Z',3.4)+H(4,-103,6,14)+H(16,-69,3,32)+fine('M-19 -26h10v6h-9M4 -15h14')
+const castle=ground+G(150,155,.88,spire)+G(102,151,.66,spire)+G(199,151,.66,spire)+inked('M64 157V98H84V109H100V98H120V109H138V98H160V109H180V98H200V109H216V98H236V157Z')+G(63,157,.56,spire)+G(237,157,.56,spire)+inked('M121 157V134Q122 119 150 111Q177 119 179 134V157Z')+P('M130 156V136Q131 124 150 119Q169 124 170 136V156M150 121V157')+H(138,136,10,18)+fine('M91 124h14v6h-15M106 144h10M194 135h16v8h-16M194 118h10')+M(4,i=>G([49,91,205,257][i],[36,17,23,48][i],1,P('M0 -10Q0 0 8 0Q0 1 0 10Q0 0 -8 0Q0 0 0 -10Z',2.1)))
+const sofa=ground+inked('M40 126L45 76Q47 59 67 60L145 57Q173 54 175 77V119Z')+P('M107 61L108 100')+inked('M41 136Q34 96 61 98L151 98Q174 98 170 133Z')+P('M108 100V123')+inked('M44 120Q46 83 24 91Q10 96 18 114L23 146L189 146L195 107C198 82 162 85 165 111V121Z')+P('M32 148V157H47V148M164 146V157H179V147')+H(33,131,50,9)+G(50,72,.91,inked('M0 0Q21 4 40 0Q34 20 40 38Q18 32 0 38Q5 20 0 0Z')+fine('M7 7l6 6M32 30l-6 -6'),-9)+G(184,33,1,inked('M0 15Q0 6 12 6L87 4Q99 4 99 15V75Q99 84 89 84H9Q0 84 0 77Z')+inked('M9 20Q39 13 72 18Q79 46 72 71Q40 76 10 70Q5 48 9 20Z',2.5)+P('M35 6L16 -19M38 6L60 -26M14 85L11 94M82 85L87 94M11 95H105V103H11M20 104V124M94 104V124')+O(87,28,5)+O(87,44,5)+H(28,24,4,22)+H(86,57,4,12))
+const pig=P('M73 88C75 44 161 34 191 62L217 45L212 78L225 95L246 96V122L222 123Q216 133 201 137L198 157H174L170 145Q142 151 116 143L110 157H87L89 133Q65 118 73 88ZM72 92C37 93 49 61 61 75S42 99 35 79M114 60Q133 54 158 60M229 98V122M237 106V112')+O(203,94,3,3,2,'#111')+O(134,23,19)+T('$',134,14,17)+fine('M86 91Q89 71 108 66M175 72Q185 65 190 83M223 122Q219 129 207 127M193 80L207 64L208 78')+H(88,113,5,10)+H(107,129,23,9)+H(180,144,6,9)+H(97,144,5,9)
+const bank=ground+P('M39 63L150 10L261 63ZM49 64V74H250V64M47 140H254V148H47ZM38 150H262V157H38Z')+T('FEDERAL',150,31,10)+T('RESERVE',150,46,11)+M(5,i=>G(60+i*40,75,1,P('M0 0V6H25V0M4 6L3 57H22L21 6M0 64V57H25V64')+H(10,10,4,10)+P('M9 23V53M14 23V53M18 23V53',1.3)))+H(55,66,64,5)+fine('M61 57L150 16L241 57M57 144L238 144')
+
+const q=s=>document.querySelector(s), d=q('dialog'), n=q('nav'), msg=q('#message'), sum=q('#summary')
+q('h1').innerHTML=L('INFLATION')
+q('footer').innerHTML=L('PROFESSOR SY TRUONG')
+const options=[[['HOUSE',400,home],['APARTMENT',250,flat]],[['BURGER',150,burger],['RAMEN',85,ramen]],[['CAR',200,car],['BUS',65,bus]],[['THEME PARK',100,castle],['TV AT HOME',0,sofa]]]
+const labels=['HOUSING','FOOD','TRANSPORTATION','ENTERTAINMENT']
+const money=v=>'$'+Math.round(v).toLocaleString('en-US')
+let r=0,saved=0,picks=[],locked=false,historyData=[]
+const index=()=>1.2**r, income=()=>Math.round(1000*1.05**r), price=(i,j)=>j<0?0:Math.round(options[i][j][1]*index()), cost=()=>picks.reduce((a,j,i)=>a+price(i,j),0), net=()=>income()-cost(), balance=()=>saved+Math.min(0,net()), ready=()=>!picks.includes(-1)
+function ink(el,t,size=14){el.innerHTML=L(t);el.setAttribute('aria-label',t);el.style.width=(t.length+1)*size*.875+'px';el.style.maxWidth='100%'}
+function btn(el,t,fn,size=14){let b=document.createElement('button');b.className='small';ink(b,t,size);b.onclick=fn;el.append(b);return b}
+function ask(t,a,fn){d.innerHTML='<div id="question"></div>';ink(d.firstChild,t,18);d.firstChild.style.margin='auto';btn(d,a,()=>{d.close();fn()},18);btn(d,'GO BACK',()=>d.close());d.showModal()}
+function tile(art,t,u,fn,check=false){
+let el=document.createElement('section'),b=document.createElement('button')
+b.className='drawing';b.setAttribute('aria-label',t+' '+u+(check?' selected':''))
+b.innerHTML=S(342,210,G(51,2,.8,art)+(check?P('M274 33l11 13q15 -25 36 -36',5):'')+T(t,171,145,16,315)+T(u,171,175,21,320))
+b.onclick=fn;el.append(b);n.append(el);return el}
+function choose(i,j){
+if(locked)return
+let delta=price(i,j)-price(i,picks[i]),need=delta-Math.max(0,net())
+function commit(){picks[i]=j;render();n.children[i].children[Math.max(0,j)].focus({preventScroll:true})}
+if(need>balance()){let t='SHORT '+money(need-balance())+' · TRY A CHEAPER OPTION';ink(msg,t,15);return}
+if(need>0)ask('USE '+money(need)+' FROM SAVINGS?','WITHDRAW '+money(need),commit)
+else commit()
+}
+function render(){
+n.replaceChildren()
+let cash=locked?0:Math.max(0,net()),stash=locked?saved+net():balance()
+q('.stats').innerHTML=[['ROUND',(r+1)+' / 6'],['INCOME',money(income())],['LEFT TO SPEND',money(cash)],['SAVINGS',money(stash)]].map(([a,b])=>'<div role="img" aria-label="'+a+' '+b+'">'+S(200,60,T(a,100,5,14,190)+T(b,100,30,21,188))+'</div>').join('')
+ink(msg,locked?'TAP THE FEDERAL RESERVE':ready()?'TAP THE PIGGY BANK':picks.every(j=>j<0)&&r?'5% RAISE':'PICK ONE FROM EACH PAIR',14)
+options.forEach((o,i)=>{
+const el=document.createElement('section')
+el.className='pair';el.setAttribute('aria-label',labels[i])
+o.forEach(([name,base,art],j)=>{
+const active=picks[i]===j,b=document.createElement('button'),value=money(price(i,j))
+b.setAttribute('aria-label',name+' '+value);b.setAttribute('aria-pressed',String(active))
+b.innerHTML=S(310,226,G(5,5,1,art)+T(value,155,184,26)+(active?P('M241 192l11 14 29 -33',5)+P('M104 218Q156 215 205 218',2.5):''))
+b.disabled=locked;b.onclick=()=>choose(i,active?-1:j)
+el.append(b)
+})
+const either=document.createElement('span')
+either.className='either';either.innerHTML=S(60,40,T('OR',30,8,23))
+el.append(either)
+n.append(el)
+})
+let finish=()=>{
+if(locked){locked=false;render();return}
+if(!ready()){ink(msg,'CHOOSE '+labels[picks.indexOf(-1)]+' FIRST',15);n.children[picks.indexOf(-1)].scrollIntoView({block:'center'});return}
+locked=true
+if(r===5)advance();else render()
+}
+let pigTile=tile(pig,'SAVINGS',locked?'EDIT':ready()?(cash?'SAVE '+money(cash):'FINISH'):money(stash),finish,locked)
+pigTile.className='action'
+if(r)btn(pigTile,'ROUND 1 VALUE '+money(stash/index()),()=>explain(stash),12)
+let bankTile=tile(bank,'INFLATION',money(100000*index()),()=>locked?advance():ink(msg,ready()?'TAP THE PIGGY BANK':'PICK ONE FROM EACH PAIR',15))
+bankTile.className='action'
+bankTile.firstChild.setAttribute('aria-label','Federal Reserve, '+money(100000*index())+' in circulation'+(locked?', increase money supply and start next round':''))
+if(locked)bankTile.firstChild.innerHTML=S(342,211,G(51,2,.8,bank)+T('INFLATION +20%',171,145,17)+T(money(100000*index()),171,175,21)+G(278,139,.8,SyArt.arrow))
+}
+function explain(v){d.innerHTML='<div class="note" id="question">At today’s prices, '+money(v)+' buys what '+money(v/index())+' bought in Round 1. Your savings earn no interest in this simulation.</div>';btn(d,'CLOSE',()=>d.close());d.showModal()}
+function advance(){
+if(!locked)return
+saved+=net();historyData.push({choices:[...picks],saved,spent:cost(),income:income()})
+locked=false
+if(r===5){results()}else{r++;picks=[-1,-1,-1,-1];render()}
+window.scrollTo(0,0)
+}
+function results(){
+n.replaceChildren();q('#bar').hidden=true;q('#reset').hidden=true
+let first=historyData[0],last=historyData[5]
+let compare=(a,b,c,y)=>T(a,136,y,16,255)+T(b,360,y,17,145)+T(c,535,y,17,145)
+let rows=compare('YOUR BUDGET','ROUND 1','ROUND 6',9)+P('M15 38Q310 35 622 39',2)
+labels.forEach((a,i)=>rows+=compare(a,options[i][first.choices[i]][0],options[i][last.choices[i]][0],55+i*30))
+rows+=P('M15 178L621 177',2)+compare('INCOME','$1,000',money(last.income),193)+compare('YOU SPENT',money(first.spent),money(last.spent),225)+compare('SAVINGS',money(first.saved),money(saved),257)+compare('AT ROUND 1 PRICES',money(first.saved),money(saved/index()),289)
+sum.innerHTML='<div role="img" aria-label="Round 1 and 6 budget comparison">'+S(640,322,rows)+'</div>'
+btn(sum,'PLAY AGAIN',restart,20)
+}
+function restart(){r=0;saved=0;historyData=[];locked=false;picks=[-1,-1,-1,-1];sum.replaceChildren();q('#bar').hidden=false;q('#reset').hidden=false;render();window.scrollTo(0,0)}
+btn(q('#reset'),'RESTART',()=>ask('START OVER?','RESTART',restart),13)
+restart()
+</script></html>
