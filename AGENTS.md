@@ -1,13 +1,20 @@
-# Sy Truong | Visual style v1.0
+# Sy Truong Style Kit v2.0
 
-Use the Chapman BIOL 204L files in references/ as the approved design. Preserve their original code and work on copies. Apply this design to personal sites, teaching materials, and interactive diagrams unless Sy requests another style. If a visual change is necessary, ask first.
+Use this kit for Sy's websites, teaching materials, interactive simulations and animations. Read the matching source before starting. Work on a copy. Preserve the approved visual style unless Sy approves a change.
 
-## What to reuse
+The archive Sy-Truong-Style-Kit-v2.0.zip contains the sources below. Paths are relative to its extracted folder.
 
-* Use references/index.html for illustrated menus, lab1.html for navigation and step diagrams, lab2.html for nested sections and graph-in-excel.html for charts.
-* Use sy-art.js for the actual SVG strokes, alphabet, icons and title functions. Use sy.css for the original grid. Draw new subjects with the existing primitives. Never replace the lettering with a handwriting font or the artwork with stock icons.
-* White background, #111 ink, rounded caps and joins, light diagonal hatching, no gradients, colored accents, shadows or card borders. Draw in a 300 by 185 coordinate area. Main stroke 2.7, hatch 1.1, letters 1.88 at their native scale. Preserve the slight rotations and baseline variations in txt().
-* Keep labels short and uppercase. Keep scientific symbols and units case sensitive. Check every glyph against SyArt.alphabet. Add missing characters as SVG paths if needed. Give every link and button an accessible text name.
-* Arrange three illustrations per row, stacking on phones. Make the whole illustration clickable, use same-tab links, keep keyboard focus visible and keep hover free of outlines. No motion or transitions. For breakouts use fixed Back and Fullscreen controls. Back returns one level and restores scroll position.
-* Keep the main screen uncluttered. For labs, show quantities and brief visual cues. Refer students to tables by purpose and appendices by letter. Avoid page and table numbers.
-* Test links and layout at desktop and phone widths, inspect the rendered artwork and compare it to the approved references. Preserve unrelated content and functionality.
+## Approved references
+
+* Simulations use templates/inflation.html. The frozen copy is the baseline even if the live game changes. https://truongphusy.github.io/inflation.html
+* Flowcharts use v1/references/index.html, lab1.html, lab2.html and graph-in-excel.html. Keep the original step navigation, fixed Back and Fullscreen controls and immediate reveals. https://truongphusy.github.io/Biology204L/
+* Personal site menus use the site's existing sy-art.js, sy.css, template.html and build.cjs. Preserve same-tab links and the three-column menu that stacks on phones. https://truongphusy.github.io/
+
+## Drawing and interaction
+
+* Reuse SyArt and the actual SVGs in style-kit/ and v1/assets/. Keep the white page, #111 ink, rounded joins, custom path alphabet, baseline variations, negative space and light contour hatching. No substitute fonts, stock icons, colors, shadows, gradients or card borders.
+* Draw at 300 by 185. Use the original 2.7 main stroke, 1.1 hatching and 1.88 lettering. Preserve Inflation's heavier 3.25 silhouettes and 1.85 details. Make room by reflowing groups. Never sacrifice drawing detail to fit a layout.
+* Keep one short title. Show only necessary prompts and values. Use uppercase labels and preserve scientific case. Check glyph coverage. For paired choices use the handwritten OR, clickable drawings, visible checkmarks and reversible selections. Keep each pair together on phones.
+* Give each action an accessible name, keyboard focus and appropriate selected state. Avoid hover outlines and continuous motion. Allow learners to see consequences through their choices. End with the relevant comparison and replay control. Omit lectures and closing questions unless requested.
+* Reuse the interaction that fits the subject. Inflation's six rounds, prices and economic assumptions belong to that example only.
+* Check phone and desktop layouts, links, keyboard use, choices, undo, reset and results. Compare the rendered page to the reference. Keep the approved originals intact. Preserve unrelated functionality and do not publish changes unless requested.
