@@ -1,0 +1,43 @@
+const fs=require('node:fs')
+global.window=global
+require('./sy-art.js')
+const {line,tile,alphabet,svg,txt,group,arrow}=SyArt
+const read=f=>fs.readFileSync(f,'utf8')
+function label(text){
+ const t=text.toUpperCase()
+ if(!t.trim()||[...t].some(c=>c!==' '&&!Object.hasOwn(alphabet,c)))throw Error('Check lettering for '+text)
+ return t
+}
+const esc=t=>t.replaceAll('&','&amp;')
+let pages=[]
+function visit(dir,id,parent,title,icon){
+ const children=[]
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+  if(!entry.isDirectory())continue
+  const path=dir+'/'+entry.name
+  if(!fs.existsSync(path+'/info.json'))continue
+  if(!/^[a-z0-9-]+$/.test(entry.name))throw Error('Use lowercase letters, numbers and hyphens in '+path)
+  const info=JSON.parse(read(path+'/info.json'))
+  const art=read(path+'/icon.svg').trim().match(/^<svg\b[^>]*>([\s\S]+)<\/svg>$/)
+  if(!art||!Number.isFinite(info.order))throw Error('Check icon or order in '+path)
+  const child=id+'_'+entry.name
+  const name=label(info.title)
+  children.push({child,name,order:info.order,art:art[1]})
+  visit(path,child,id,name,art[1])
+ }
+ children.sort((a,b)=>a.order-b.order||a.child.localeCompare(b.child))
+ const links=children.map(c=>'<a href="#'+c.child+'" aria-label="'+esc(c.name)+'">'+tile(c.art,'',c.name)+'</a>').join('')
+ const body=parent?read(dir+'/index.html').replace(/<p>([^<>]+)<\/p>/g,(_,s)=>'<p aria-label="'+esc(label(s))+'">'+line(label(s))+'</p>').replace(/<a href="(https:\/\/[^"<> ]+)">([^<>]+)<\/a>/g,(_,url,text)=>{
+  const name=label(text)
+  const w=name.length*14+38
+  const mark=svg(w,30,txt(name,w/2-12,7,16,w)+group(w-24,8,.42,arrow))
+  return '<a href="'+esc(url)+'" aria-label="'+esc(name)+'" style="max-width:'+w*1.18+'px">'+mark+'</a>'
+ }):''
+ const illustration=links?'':SyArt.svg(300,185,icon)
+ pages.push('<section hidden id="'+id+'" data-parent="'+parent+'"><header><h1 tabindex="-1" style="max-width:'+Math.min(700,title.length*40)+'px" aria-label="'+esc(title)+'">'+line(title)+'</h1></header><article>'+illustration+body+'</article>'+(links?'<nav aria-label="'+esc(title)+'">'+links+'</nav>':'')+'</section>')
+ console.log(dir,children.map(c=>c.name).join(', '))
+}
+visit('content','home','','SY TRUONG','')
+const result=read('template.html').replace('/*GRID*/',()=>read('sy.css')).replace('/*ART*/',()=>read('sy-art.js')).replace('<!--PAGES-->',()=>pages.join('\n'))
+fs.mkdirSync('_site',{recursive:true})
+fs.writeFileSync('_site/index.html',result)

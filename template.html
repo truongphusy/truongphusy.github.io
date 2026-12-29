@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sy Truong</title>
+<style>/*GRID*/
+button{background:none;border:0;color:inherit;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px dashed black;outline-offset:3px}svg{width:100%;display:block}.controls{position:fixed;top:0;left:0;right:0;padding:12px 3vw;display:flex;align-items:center;justify-content:space-between;background:white;z-index:3}.controls button{height:40px;width:125px}#back{width:80px}#back:disabled{visibility:hidden}
+[hidden]{display:none!important}body:has(.controls:not([hidden])) main{padding-top:76px}
+article{margin:auto;max-width:410px}article p{margin:18px auto;width:95%}
+article a{width:90%;margin:18px auto}article a:first-of-type{margin-top:30px}article p[aria-label="THE ROPES DESIGN LLC"]{margin-bottom:30px}
+</style><div class="controls" hidden><button id="back" aria-label="Back"></button><button id="full" aria-label="Fullscreen"></button></div>
+<main id="page"><!--PAGES--></main>
+<script>/*ART*/</script>
+<script>
+const {line,group,arrow}=SyArt, $=id=>document.getElementById(id), page=$('page')
+const positions=new Map()
+let current
+history.scrollRestoration='manual'
+function render(){
+ const next=$(location.hash.slice(1))
+ const section=next?.tagName==='SECTION'?next:$('home')
+ if(current){positions.set(current.id,scrollY);current.hidden=true}
+ section.hidden=false
+ document.querySelector('.controls').hidden=section.id==='home'&&!document.fullscreenElement&&!fs
+ $('back').disabled=section.id==='home'
+ document.title=section.querySelector('h1').ariaLabel+' | Sy Truong'
+ const previous=current
+ current=section
+ scrollTo(0,positions.get(section.id)||0)
+ if(previous)(section.querySelector('a[href="#'+previous.id+'"]')||section.querySelector('h1')).focus({preventScroll:true})
+}
+$('back').onclick=()=>{if(current.dataset.parent)location.hash=current.dataset.parent}
+window.onhashchange=render
+document.onkeydown=e=>{if(e.key==='Escape'&&!document.fullscreenElement)$('back').click()}
+$('back').innerHTML=line('BACK').replace('</svg>',group(-2,18,.33,arrow,180)+'</svg>').replace('0 0 70 26','-24 0 94 26')
+let fs=false
+function refresh(){if(current?.id==='home')document.querySelector('.controls').hidden=!document.fullscreenElement&&!fs;let name=document.fullscreenElement||fs?'EXIT FULL':'FULLSCREEN';$('full').innerHTML=line(name);$('full').setAttribute('aria-label',name)}
+$('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(fs){fs=false;document.querySelector('.controls').style.position='fixed';page.style.zoom=''}else try{await document.documentElement.requestFullscreen()}catch{fs=true;page.style.zoom='1.18'}refresh()}
+document.onfullscreenchange=refresh;refresh();render()
+</script></html>
