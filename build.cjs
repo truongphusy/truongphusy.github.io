@@ -48,3 +48,4 @@ const result=read('template.html').replace('/*GRID*/',()=>read('sy.css')).replac
 fs.mkdirSync('_site',{recursive:true})
 fs.writeFileSync('_site/index.html',result)
 fs.copyFileSync('inflation.html','_site/inflation.html')
+fs.copyFileSync('digital-money.html','_site/digital-money.html')
