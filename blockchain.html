@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bitcoin Blockchain | Sy Truong</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#111}main{max-width:1120px;margin:auto;padding:16px 18px;text-align:center}button{background:white;border:none;padding:0;color:inherit;cursor:pointer;min-height:40px;touch-action:manipulation}button:focus-visible{outline:2px dashed;outline-offset:3px}button:disabled{opacity:.32;cursor:default}svg{display:block;width:100%}
+header,nav,#pay,#actions,.bar{display:flex;align-items:center;justify-content:center;gap:20px}header{justify-content:space-between}h1{width:40%;max-width:408px;margin:0}#time{width:230px}#chain{display:flex;align-items:center;justify-content:center;margin:15px auto 6px}.paper{width:30%;flex-shrink:0}.link{width:5%}#people{display:grid;grid-template-columns:repeat(4,1fr);gap:4%;max-width:990px;margin:18px auto 4px}.human{width:100%;position:relative}.human[aria-pressed=true]:after,#pay button[aria-pressed=true]:after{content:'';position:absolute;left:10%;bottom:0;width:80%;border-bottom:3px solid;transform:rotate(-2deg);border-radius:55%}#pay button{position:relative}#pay{gap:14px;min-height:58px}#pay .num{width:40px}#send{margin-left:15px}#note{margin:auto;max-width:100%}nav{gap:13px}.bar{gap:24px}dialog{border:2px solid;width:min(94vw,560px);max-height:94vh;text-align:center;padding:15px}dialog::backdrop{background:#ffffffed}#rows div{display:block;width:100%;max-width:390px;margin:auto}#comparison{max-width:430px;margin:10px auto}#actions{margin-top:12px}#stage{margin:0 auto 16px}#stage button{display:block;margin:auto}
+@media(max-width:780px){header{flex-wrap:wrap;gap:4px}h1{width:100%;margin:auto;max-width:310px}#time{width:46%}nav{width:48%}#chain{overflow-x:auto;justify-content:start;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px;margin:2px 0}.paper{width:clamp(278px,76vw,320px);scroll-snap-align:center}.link{flex:none;width:42px}main{padding:8px}#people{grid-template-columns:repeat(2,1fr);max-width:480px;gap:5px 16px;margin-top:8px}.bar,#pay{gap:6px}#send{margin-left:0}#pay .num{width:36px}#pay{flex-wrap:nowrap;gap:2px}#pay button,#target{min-width:0}#send{max-width:28%!important}#target{max-width:38%!important}}
+#pay{margin-top:30px}#people{margin:23px auto 32px}#recent{margin:auto auto 10px}#feed{max-width:660px;margin:auto;min-height:200px}.entry{display:grid;width:100%;grid-template-columns:51% 20% 29%;align-items:center;justify-items:center}.entry div:first-child{justify-self:start}.entry div:last-child{justify-self:end}#rows div{margin:7px auto}@media(max-width:780px){#pay{margin-top:16px}#people{margin:16px auto 24px}}
+</style>
+<main><header><h1 aria-label="Bitcoin blockchain"></h1><div id="time"></div><nav><button id="pause"></button><button id="reset"></button></nav></header>
+<div id="chain"></div><div class="bar"><button id="older"></button><button id="latest"></button></div>
+<div id="pay"><div id="target"></div><button class="num"></button><button class="num"></button><button class="num"></button><button id="send"></button></div>
+<div id="people"></div><div id="recent"></div><div id="feed" aria-label="Recent payments"></div><div class="bar" role="group" aria-label="Payment history"><button id="payOlder"></button><button id="payLatest"></button></div><footer style="margin:30px auto 12px" id="credit"></footer></main>
+<dialog aria-label="Inspect block"><div id="stage"></div><div id="rows"></div><div id="comparison"></div><div id="actions"><button id="close"></button></div></dialog>
+<script>
+window.SyArt = (() => {
+const pen=(d,w=2.7,f='none')=>'<path d="'+d+'" stroke-width="'+w+'" fill="'+f+'"/>'
+const group=(x,y,s,body,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+body+'</g>'
+const svg=(w,h,c)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" stroke="#111" fill="none" stroke-linejoin="round" stroke-linecap="round">'+c+'</svg>'
+const alphabet={
+m:'M1 16V6L1 9Q5 2 5 10V16V9Q10 2 10 10V16',A:'M0 16L5 0Q7 6 10 16M2 11L8 10',B:'M1 16V0C12 -1 11 7 2 7Q15 7 9 14Q7 16 1 16',C:'M10 2C-2 -8 -3 24 10 14',D:'M1 0L1 16C14 16 13 0 1 0',E:'M10 0L1 0L0 16H10M1 8L8 7',F:'M1 16V0H10M2 8L8 7',G:'M10 2C0 -7 -4 19 6 16Q11 15 10 8H6',H:'M0 0L0 16M10 0L9 16M0 8L10 7',I:'M1 0H9M5 0V16M1 16H9',J:'M2 0H10M8 1V12Q6 20 0 13',K:'M1 0L0 16M10 0L1 9L10 16',L:'M1 0L0 16L10 16',M:'M0 16L1 0L5 10L10 0L11 16',N:'M0 16V0L10 16V0',O:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0',P:'M1 16V0C13 -2 13 10 1 9',Q:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0M6 12L11 17',R:'M1 16V0C14 -1 12 9 1 8L10 16',S:'M10 2C3 -4 -5 5 5 8C16 12 6 20 0 14',T:'M0 0H10M5 1L4 16',U:'M0 0Q-2 17 5 16Q11 17 10 0',V:'M0 0L5 16L10 0',W:'M0 0L2 16L6 6L9 16L11 0',X:'M0 0L10 16M10 0L0 16',Y:'M0 0L5 8L10 0M5 8V16',Z:'M0 0L10 0L0 16H10',
+0:'M5 0C-1 0 -1 16 5 16C12 16 11 0 5 0',1:'M1 4L6 0V16M1 16H10',2:'M0 4C3 -5 19 0 0 16H10',3:'M0 2C9 -4 13 6 4 7C15 7 10 20 0 14',4:'M7 0L0 10H10M8 5V16',8:'M5 8C-9 0 18 -5 5 8C-10 19 19 19 5 8','+':'M0 8H10M5 3V13','-':'M1 8L9 8','=':'M0 6H10M0 11H10','/':'M10 0L0 16','·':'M5 8L5 9','?':'M1 3Q4 -2 9 2Q12 6 5 9V11M5 15V16','&':'M10 10Q4 20 1 14C-2 10 12 4 7 1C0 -3 -2 6 11 16'}
+function txt(str,x,y,h=16,limit=296){
+let s=Math.min(h/16,limit/(str.length*14-4))
+return group(x-(str.length*14-4)*s/2,y,s,[...str].map((c,i)=>c==' '?'':group(i*14,Math.sin(i*7)*.48,1,pen(alphabet[c],1.88),Math.cos(i*11)*2.7)).join(''))}
+function line(t,h=18){let w=t.length*14+14;return svg(w,26,txt(t,w/2,5,16,w))}
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const hatch=(x,y,n,h,step=3)=>many(n,i=>pen('M'+(x+i*step)+' '+(y+Math.sin(i))+'l'+(-h*.46)+' '+h,1.1))
+const arrow=pen('M3 17Q21 14 48 16M36 6L49 16L36 24',3.4)
+Object.assign(alphabet,{
+"5":"M10 0H2L1 7C13 2 13 21 0 14","6":"M9 1Q1 -2 1 11C1 19 11 17 10 11Q9 5 1 9","7":"M0 0H10L3 16","9":"M9 7C-2 15 -2 -2 6 0Q13 1 6 16",
+".":"M5 15V16","'":"M5 0L4 4","%":"M0 16L10 0M2 0C-1 0 -1 5 2 5S5 0 2 0M8 11C5 11 5 16 8 16S11 11 8 11",
+"²":"M1 1C7 -6 11 0 1 6H9","ε":"M10 5C1 1 -2 10 6 10C-3 10 0 20 10 15","y":"M0 4L5 15M10 4L3 21","x":"M0 5L10 16M10 5L0 16","b":"M1 0V16M1 9C12 -4 13 23 1 15","c":"M10 6C0 0 -4 21 10 15"})
+const shade=(x,y,n)=>hatch(x,y,n,5,4)
+const oval=(x,y,w,h,f='white')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+f+'" stroke-width="2.1"/>'
+const drop=(x,y,s=1)=>group(x,y,s,pen('M0 0C-2 8 -14 17 -7 24C1 33 13 24 7 14Z',2.3,'white')+pen('M-4 17Q-6 21 -2 23',1.4))
+function tube(x,y,s,id='',level=57,style=0){
+let t=pen('M-19 2L-18 104C-18 132 18 132 18 104L19 2',2.9,'white')+oval(0,1,21,4)+pen('M-12 11L-12 45M13 23L13 56',1.3)
+if(level)t+=pen('M-17 '+level+'q15 5 34 0',2)+hatch(-7,level+6,8,14)+pen('M-13 87Q-15 111 -8 114',1.4)
+if(style==1)t+=many(7,i=>oval(10*Math.sin(i*4),68+7*i,2+i%3,3,'#333'))
+if(style==2)t+=pen('M-16 58q15 4 32 0M-16 61q14 4 32 0M-16 64q15 4 32 0',2.5)
+return group(x,y,s,t+txt(id,0,17,18,29))}
+const mortar=pen('M53 76Q55 126 111 150L103 163Q148 170 198 163L190 149Q243 126 249 76Z',3,'white')+oval(151,76,98,19)+pen('M71 78Q86 71 94 78L110 70L124 79L139 72L167 83L193 77L226 81Q157 101 71 78Z',2,'white')+pen('M145 89Q144 75 163 66L220 5C240 -8 258 11 242 25L180 80L175 90Q160 94 145 89Z',3,'white')+pen('M179 72L232 24M68 99Q84 133 117 140',1.6)+hatch(200,101,11,23)+shade(104,169,26)+txt('FOOD',146,111,15)
+const rack=(labels)=>labels.map((v,i)=>tube(150+(i-(labels.length-1)/2)*Math.min(60,265/labels.length),23,labels.length>5?.81:1.05,v)).join('')+pen('M20 93L280 92V105L20 106ZM24 106L23 158L277 157V105M20 158V166H280V157Z',2.4,'white')+shade(25,170,64)
+function bean(x,y,s,k,a){return group(x,y,s,pen('M-16 -4C-12 -16 7 -14 15 -4C23 6 12 18 3 10Q0 5 -6 8C-14 11 -20 3 -16 -4Z',2,k===2?'#171717':'white')+pen('M-6 5Q0 1 5 6',1.4,k==2?'white':'none')+(k===0?hatch(-8,-8,7,10):k===3?pen('M-13 -2l5 -4 2 4 -3 3ZM0 -9l5 1 -2 4ZM7 -2l5 2 -3 4ZM9 7l3 1 -1 2Z',1,'black'):k===2?'<path d="M-11 -4Q-7 -9 0 -8" stroke="white" stroke-width="2"/>':''),a)}
+function field(n){return pen('M24 150L79 40L228 39L277 151L24 150',2.4)+many(4,i=>group([24,79,228,277][i],[150,40,39,151][i],1,pen('M-3 8L-4 -21L0 -30L4 -21L3 8Z',2,'white')+pen('M-3 -21H3M1 -20L1 7',1.2)))+many(n,i=>{let y=49+Math.floor(i/10)*13+4*Math.sin(i*213);return bean(150+(i%10-4.5)*(15+(y-40)*.07)+Math.sin(i*51)*3,y,.32,i%4,i*133)})+hatch(36,155,57,5,4)}
+
+const osmosis=pen('M51 19L57 147Q151 163 244 148L251 19L265 10L42 11ZM53 60Q105 53 147 61T248 60',3)+pen('M148 14L150 152M155 14L157 152',1.8)+many(14,i=>oval(74+i%4*19,79+Math.floor(i/4)*19,3,3,'black'))+many(4,i=>oval(184+i%2*35,90+Math.floor(i/2)*36,3,3,'black'))+group(182,56,1.1,arrow,180)+shade(60,157,46)
+const plate=pen('M34 34L268 33L285 142L20 143ZM20 143L22 158L283 157L285 142',3,'white')+many(24,i=>oval(53+(i%6)*39,49+Math.floor(i/6)*26,13,9))+hatch(38,147,80,8)+shade(34,162,59)
+const leaf=pen('M48 164C116 121 179 66 240 15M80 142Q66 63 148 44Q218 26 248 7Q241 145 80 142Z',3)+many(5,i=>group(98+i*26,128-i*21,[.72,.81,.74,.56,.34][i],pen('M-1 -2Q-2 -26 9 -48M2 0Q33 5 59 -4',2.1),-5))+many(15,i=>pen('M'+(93+i*5)+' '+(128-i*4)+'l-2 -16',1.1))
+const yeast=many(5,i=>group([78,139,218,106,188][i],[62,54,73,135,132][i],1,oval(0,0,29,33)+oval(0,1,24,27)+oval(-6,4,9,11)+oval(18,-27,14,15)+oval(19,-27,9,10)+hatch(10,1,4,13),[30,-40,22,-75,90][i]))
+const helix=many(2,j=>group(0,0,1,pen('M25 45C75 45 78 137 147 137S221 45 275 45',4),0).replace('translate(0 0) rotate(0) scale(1)',j?'translate(300 182) rotate(180)':'translate(0 0)'))+many(23,i=>{let x=29+11*i,h=44*Math.cos((x-25)*Math.PI/125);return pen('M'+x+' '+(91-h)+'v'+2*h,2.1)})
+const gel=pen('M49 16L249 15L253 154L46 155ZM46 155L53 164H257L253 154',3)+many(5,i=>group(62+i*38,28,1,pen('M0 0h22v10H0Z',2)+[0,1,2,3].map(j=>pen('M2 '+(22+j*26+Math.round(9*Math.sin(i*2+j)))+'h18',5)).join('')))+shade(55,167,51)
+const dish=oval(150,102,113,62)+oval(150,84,113,62)+oval(150,84,104,54)+many(3,i=>group([100,159,206][i],[81,107,68][i],1,oval(0,0,26-i*3,17-i*2)+oval(0,0,8,5,'#333')))+many(29,i=>oval(150+94*Math.cos(i*.83),84+45*Math.sin(i*.83),1.4,1.4,'black'))+shade(109,166,21)
+const cell=oval(150,90,103,77)+oval(150,90,97,71)+many(2,i=>many(3,j=>pen('M'+(70+i*160)+' 90L150 '+(48+42*j),1.5)))+many(3,i=>group(150,48+i*42,1,pen('M-12 -13L12 13M-11 13L11 -13',6),i*14-15))+oval(70,90,5,5,'black')+oval(230,90,5,5,'black')
+const talk=pen('M151 134L104 169M150 134L198 169M151 134V169M42 11H259V132H42Z',3,'white')+pen('M34 7H267V18H34ZM37 130H264V139H37Z',3,'white')+group(36,38,.44,dish)+pen('M171 41V110H244M182 108V90H194V109M203 109V53H215V109M225 109V74H237V109',2.7)
+const icons=[field(80),mortar,osmosis,rack(['A','B','C']),plate,leaf,yeast,helix,gel,dish,cell,talk]
+
+function tile(art,top,bottom){
+  return svg(342,217,group(51,1,.80,art)+txt(top,171,151,15,310)+txt(bottom,171,180,19,319))
+}
+return {pen,group,svg,alphabet,txt,line,many,hatch,shade,oval,drop,tube,arrow,tile,icons};
+})();
+const {pen:P,group:G,svg:S,txt:T,hatch:H,many:M,alphabet:A,line:L}=SyArt
+Object.assign(A,{'$':'M10 3C3 -3 -5 6 5 8C16 10 8 20 0 14M5 -2L5 18',',':'M5 15L3 19','%':'M0 16L10 0M2 1a2 2 0 1 0 .1 0M8 11a2 2 0 1 0 .1 0'})
+const O=(x,y,r,b=r,w=2.7,f='white')=>P('M'+(x-r)+' '+y+'a'+r+' '+b+' 2 1 0 '+2*r+' .3a'+r+' '+b+' 2 1 0 -'+2*r+' -.3',w,f)
+function ink(el,t,size=14){el.innerHTML=L(t);el.setAttribute('aria-label',t);el.style.width=(t.length+1)*size*.875+'px';el.style.maxWidth='100%'}
+A['#']='M3 0L1 16M9 0L7 16M0 6L11 5M0 11L11 10'
+const q=s=>document.querySelector(s),names=['YOU','ALICE','BOB','CHARLIE'],pick=a=>a[Math.floor(Math.random()*a.length)],id=n=>'#'+String(n).padStart(3,'0')
+const outline=d=>P(d,3.25,'white'),fine=d=>P(d,1.85)
+function portrait(i){
+const shirt=outline('M9 162Q11 126 26 120L53 109L83 109Q119 118 123 133L129 163Q71 166 9 162Z')+fine('M27 141L31 163M108 139L105 163')+H(113,142,5,18)+outline('M54 91L53 109Q68 135 84 109L82 88Z')+fine('M46 113Q67 148 91 112')+H(59,99,6,8)
+const face=outline('M25 67Q12 56 15 74Q18 87 29 84C38 117 92 123 105 83Q120 82 119 66Q118 58 108 64C114 -4 18 -1 25 67Z')+fine('M21 70L25 76M113 69L109 75M44 58Q49 54 55 57M79 56Q85 53 90 57M66 68L63 78L69 79M56 88Q67 98 80 86')+O(50,67,2,3,2,'#111')+O(84,66,2,3,2,'#111')+H(90,82,4,6)+H(37,81,4,5)
+const hair=[
+outline('M25 68Q15 53 22 35C12 20 39 10 57 11Q91 4 109 31L111 61L104 65L99 41Q50 34 30 49L31 63Z')+outline('M22 35Q80 16 124 35Q130 42 117 45Q61 36 22 45Z')+fine('M65 12Q48 17 48 28M78 14Q89 19 91 29')+H(28,24,6,8),
+outline('M24 66C10 18 48 5 70 13Q119 5 110 64L104 68Q101 44 72 33Q59 51 29 54L29 66Z')+fine('M37 44Q58 39 66 26M78 26Q99 31 104 47')+H(29,30,5,13)+H(96,28,4,9),
+outline('M26 70Q15 55 22 42Q9 39 15 32L30 27L25 13L49 20L60 6L69 17Q101 2 100 26Q119 26 109 61L103 68L98 44Q65 53 35 42Z')+H(36,30,7,12)+fine('M68 37Q88 34 91 24')+O(49,68,16,13,3,'none')+O(85,67,16,13,3,'none')+fine('M65 65L69 65M33 65L23 62M101 64L110 61'),
+outline('M25 67Q11 59 18 46Q3 32 24 29Q18 11 42 17Q56 1 68 15Q87 2 94 19Q113 12 111 32Q126 44 111 52L104 67L98 47Q87 52 79 40Q64 55 53 42Q39 52 33 45Z')+fine('M30 35Q28 23 43 27M57 32Q56 19 69 25M86 32Q93 24 99 36')+H(24,44,4,9)
+]
+return (i===1?outline('M20 132Q7 123 17 65Q5 17 58 12Q114 4 116 63L124 116Q127 139 101 132Z')+H(25,89,4,31)+H(112,87,3,29):'')+shirt+face+hair[i]+(i===3?fine('M46 117L55 140L68 127L80 140L92 115M68 128V162')+O(74,149,2):'')
+}
+const bitcoin=`<g transform="translate(141 94) rotate(-12) scale(1)"><g transform="translate(17 0) rotate(0) scale(1)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="3.25" fill="white"/></g><path d="M3.3470137125016777 -82.65811009662413l17 0" stroke-width="1.45" fill="none"/><path d="M9.888045390146239 -81.58109186245218l17.841470984807895 0.3941919592312734" stroke-width="1.45" fill="none"/><path d="M16.31437305268915 -79.77799930826326l17.90929742682568 0.5943644134169221" stroke-width="1.45" fill="none"/><path d="M22.568802178933613 -77.26488001530835l17.14112000805987 0.5019933831216337" stroke-width="1.45" fill="none"/><path d="M28.595668150139407 -74.06410082546344l16.243197504692073 0.1625434729847214" stroke-width="1.45" fill="none"/><path d="M34.34133166690548 -70.20414877562314l16.04107572533686 -0.2569096016976906" stroke-width="1.45" fill="none"/><path d="M39.75465614064562 -65.71937756216371l16.720584501801074 -0.5499129287493802" stroke-width="1.45" fill="none"/><path d="M44.78746281085821 -60.6497017919494l17.656986598718788 -0.5722515916556831" stroke-width="1.45" fill="none"/><path d="M49.39495953763156 -55.040241741058026l17.989358246623382 -0.3129306012521471" stroke-width="1.45" fill="none"/><path d="M53.536139453118 -48.94092178288459l17.412118485241756 0.10041342018168414" stroke-width="1.45" fill="none"/><path d="M57.17414592396582 -42.40602605962548l16.45597888911063 0.46433440893473343" stroke-width="1.45" fill="none"/><path d="M60.276600576531905 -35.49371535168122l16.000009793449298 0.5997120951484387" stroke-width="1.45" fill="none"/><path d="M62.81589146543993 -28.26550944485557l16.463427081999566 0.4399141920439753" stroke-width="1.45" fill="none"/><path d="M64.76941882077509 -20.78573960229948l17.42016703682664 0.06359250705069411" stroke-width="1.45" fill="none"/><path d="M66.1197961867573 -13.120976014216705l17.99060735569487 -0.3440291231942537" stroke-width="1.45" fill="none"/><path d="M66.8550051617522 -5.339435321047588l17.650287840157116 -0.5823211701224908" stroke-width="1.45" fill="none"/><path d="M66.96850236242913 2.4896265168071423l16.712096683334934 -0.5339973626201" stroke-width="1.45" fill="none"/><path d="M66.45927766008148 10.29653059924307l16.038602508120444 -0.2228424608628541" stroke-width="1.45" fill="none"/><path d="M65.33186317080447 18.01179523088584l16.249012753228325 0.1979944954042692" stroke-width="1.45" fill="none"/><path d="M63.596292919517225 25.566754310396526l17.149877209662954 0.5213794537285413" stroke-width="1.45" fill="none"/><path d="M61.268013536821 32.89416846096383l17.912945250727628 0.588143795664187" stroke-width="1.45" fill="none"/><path d="M58.367746783494006 39.92882346290287l17.836655638536055 0.3654264131299754" stroke-width="1.45" fill="none"/><path d="M54.92130512615954 46.60811066229045l16.991148690709597 -0.03715220235363439" stroke-width="1.45" fill="none"/><path d="M50.95936200550955 52.87258418998245l16.15377959582483 -0.4214446713464226" stroke-width="1.45" fill="none"/><path d="M46.51717884170397 58.66649003174538l16.094421637993378 -0.5983039732644478" stroke-width="1.45" fill="none"/><path d="M41.63429120660663 63.938262240761595l16.867648249902228 -0.48068075710682445" stroke-width="1.45" fill="none"/><path d="M36.354156955934215 68.64098187620108l17.762558450479602 -0.12646863954011492" stroke-width="1.45" fill="none"/><path d="M30.723769452954265 72.73279458329142l17.956375928404505 0.28999077220077757" stroke-width="1.45" fill="none"/><path d="M24.793239326053012 76.17728309841043l17.270905788307868 0.5637180333419588" stroke-width="1.45" fill="none"/><path d="M18.615348482544075 78.9437913638942l16.336366115787033 0.5599858201001762" stroke-width="1.45" fill="none"/><path d="M12.245080348009726 81.00769736792819l16.011968375907138 0.28063111100565535" stroke-width="1.45" fill="none"/><path d="M5.739130512059189 82.35063228123776l16.595962354676935 -0.1368489656481167" stroke-width="1.45" fill="none"/><path d="M-0.8445978642273717 82.96064394025476l17.55142668124169 -0.4869725984189846" stroke-width="1.45" fill="none"/><g transform="translate(0 0) rotate(0) scale(1)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="3.25" fill="white"/></g><g transform="translate(0 0) rotate(0) scale(0.93)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="1.6" fill="white"/></g><g transform="translate(0 0) rotate(0) scale(0.81)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="2.9" fill="white"/></g><g transform="translate(1 0) rotate(19) scale(1)"><path d="M-33 -33 L-19 -33 L-19 -46 L-12 -46 L-12 -33 L-4 -33 L-4 -46 L3 -46 L3 -33 C29 -34 34 -11 19 -3 C42 3 35 34 3 33 L3 46 L-4 46 L-4 33 L-12 33 L-12 46 L-19 46 L-19 33 L-34 33 L-32 24 Q-23 25 -23 20 L-23 -20 Q-23 -25 -33 -24 Z" stroke-width="1.85" fill="#111"/><path d="M-9 -24 C19 -26 19 -5 -9 -6 Z M-9 3 C24 1 24 25 -9 24 Z" stroke-width="1.1" fill="white"/></g><path d="M-16.12202943923401 65.84735140380805l-3 6" stroke-width="1.1" fill="none"/><path d="M-20.18057205476965 64.2951136541008l-3 6" stroke-width="1.1" fill="none"/><path d="M-24.13162015107193 62.40039937238323l-3 6" stroke-width="1.1" fill="none"/><path d="M-27.954127941409567 60.17330100797961l-3 6" stroke-width="1.1" fill="none"/><path d="M-31.62773432620258 57.62568149853698l-3 6" stroke-width="1.1" fill="none"/><path d="M-35.13287134914556 54.771111080499246l-3 6" stroke-width="1.1" fill="none"/><path d="M-38.45086842854709 51.624795005425774l-3 6" stroke-width="1.1" fill="none"/><path d="M-41.56405180868307 48.20349254718299l-3 6" stroke-width="1.1" fill="none"/><path d="M-44.45583870142319 44.52542773142797l-3 6" stroke-width="1.1" fill="none"/><path d="M-47.11082561667228 40.6101922628956l-3 6" stroke-width="1.1" fill="none"/><path d="M-49.51487041112287 36.47864116756005l-3 6" stroke-width="1.1" fill="none"/><path d="M-51.65516761827511 32.15278170554633l-3 6" stroke-width="1.1" fill="none"/><path d="M-49 -13 Q-44 -47 -17 -58 M45 22 Q40 42 25 50" stroke-width="1.3" fill="none"/></g>`;
+function chip(n,top=true){
+const edge=outline('M-60 0L-60 10C-57 39 57 39 60 10L60 0Z')+H(-48,14,5,8)+H(40,15,4,7)+fine('M-24 20L-25 29M23 20L23 28')
+if(!top)return edge
+return edge+O(0,0,60,22,3,'white')+O(0,0,47,17,1.85,'white')+fine('M-58 -6L-45 -5M-55 9L-43 7M-32 -19L-26 -14M31 -18L25 -14M45 -4L58 -5M44 7L54 10M-29 19L-23 15M31 19L26 15')+T('BTC',0,-9,18)
+}
+A[':']='M5 4V5M5 12V13'
+const sig=[
+'M2 4Q9 35 23 4L15 30Q6 40 8 29L27 16C18 29 38 27 31 15Q30 19 40 15Q32 33 49 14Q42 28 59 19',
+'M1 28L21 3L17 27M4 20L26 17C51 -18 13 28 29 24L38 15Q29 30 45 20C51 9 39 17 44 23Q49 27 55 20C69 9 46 20 57 24L75 18M40 9L41 8',
+'M1 14C13 -4 48 4 13 16C47 12 16 35 6 25L17 6M28 21C25 31 47 21 36 15Q35 20 46 17C65 -13 38 25 47 25C57 25 62 12 50 19Q56 23 70 17',
+'M23 11C22 -9 -12 33 14 23C40 7 34 -8 19 25Q33 9 29 23L43 16C33 13 32 33 44 16Q40 29 52 15L50 24Q54 15 59 17C79 -14 50 34 67 22L73 16Q66 29 80 20C90 8 70 30 96 18M76 9L77 8']
+const sign=i=>G(0,0,i==3?.76:.94,P(sig[i],2.15)+P('M4 30Q34 25 72 29',1.15),-4)
+const label=(el,t,size=14)=>ink(q('#'+el),t,size)
+const short=h=>h.slice(0,4).toUpperCase(),zero='0'.repeat(64)
+const stamp=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'UTC'}).toUpperCase().replaceAll(',','').replace(/\s+/g,' ')
+async function hash(b){
+ let bytes=new TextEncoder().encode(JSON.stringify([b.n,b.time,b.prev,b.tx]))
+ for(let i=0;i<2;i++)bytes=await crypto.subtle.digest('SHA-256',bytes)
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+}
+let blocks,minute,balances,pending,amount,target,paused,offset,last,busy=false,timer,epoch=0
+const txName=([f,t,v])=>names[f]+' TO '+names[t]+'  '+v+' BTC'
+function row([f,t,v]){
+ return T(names[f],41,11,13,76)+G(84,11,.43,SyArt.arrow)+T(names[t],147,11,13,72)+T(v+' BTC',230,11,13)+G(266,5,.85,sign(f))
+}
+function paper(b,open){
+ const tx=b.tx,head=open?'NEXT BLOCK':'BLOCK '+String(b.n).padStart(2,'0')
+ const frame=P('M8 8Q148 5 339 8L341 277Q168 281 7 278L8 8Z',2.9,'white')+fine('M340 9L348 16L349 285L16 287L7 278M340 277L349 285')+H(29,280,70,5,4.5)
+ let art=open?'<g stroke-dasharray="9 8">'+P('M8 8Q148 5 339 8L341 277Q168 281 7 278L8 8Z',2.6)+'</g>':frame
+ art+=T(head,174,23,20)+T(open?'IN '+(20-minute%20)+' MIN':stamp(b.time),174,56,13)+fine('M22 80Q175 82 326 79M23 221L326 220')
+ if(!tx.length)art+=T('WAITING FOR PAYMENTS',174,144,13)
+ const start=tx.length>3?tx.length-2:0
+ if(start)art+=T('+'+start+' EARLIER',174,100,13)
+ tx.slice(start).forEach((x,j)=>art+=G(18,87+(j+(start?1:0))*43,.94,row(x)))
+ art+=T('PREV HASH',90,234,11)+T(short(b.prev),90,252,16)+T('HASH',260,234,11)+T(open?'----':short(b.hash),260,252,16)
+ let el=document.createElement('button');el.className='paper';el.innerHTML=S(356,294,art)
+ el.setAttribute('aria-label',head+' '+(open?'pending':stamp(b.time))+' '+tx.map(txName).join(', ')+' previous hash '+short(b.prev)+(open?'':' hash '+short(b.hash)))
+ el.onclick=()=>inspect(b,open);return el
+}
+function chain(scroll=false){
+ const c=q('#chain'),pos=c.scrollLeft,focus=Array.from(c.children).indexOf(document.activeElement)
+ c.replaceChildren()
+ const next={prev:blocks.at(-1).hash,tx:pending}
+ const list=[...blocks,next].slice(-3-offset,offset?-offset:undefined)
+ list.forEach((b,j)=>{
+ if(j){let l=document.createElement('div');l.className='link';l.innerHTML=S(60,50,G(56,42,1.07,SyArt.arrow,180));c.append(l)}
+ c.append(paper(b,b===next))
+ })
+ q('#older').disabled=offset>=blocks.length-2&&c.scrollWidth<=c.clientWidth
+ q('#latest').disabled=!offset&&c.scrollWidth<=c.clientWidth
+ if(focus>=0)c.children[focus]?.focus({preventScroll:true})
+ c.scrollLeft=scroll?c.scrollWidth:pos
+}
+function clock(){
+ let m=minute%60,h=minute/60
+ let dial=O(35,36,29,30,3)+M(12,i=>G(35,36,1,P('M0 -25V-21',2),30*i))+G(35,36,1,P('M0 0V-17',3),30*h)+G(35,36,1,P('M0 0V-23',2),6*m)+O(35,36,2)
+ let str=stamp(start+minute*60000),k=str.search(/ [0-9]+:/)
+ q('#time').innerHTML=S(234,72,dial+T(str.slice(0,k),149,13,14)+T(str.slice(k+1),149,39,18))
+ q('#time').setAttribute('aria-label',str)
+ label('pause',paused?'RESUME':'PAUSE',15)
+}
+const start=Date.UTC(2026,11,29,12,0)
+const people=names.map((name,i)=>{
+ let el=document.createElement(i?'button':'div');el.className='human'
+ if(i)el.onclick=()=>{target=i;wallets()}
+ q('#people').append(el);return el
+})
+function wallets(){
+ people.forEach((el,i)=>{
+ let n=balances[i],step=Math.min(10,100/Math.max(1,n-1))
+ let stack=M(n,j=>G(220+Math.sin(j*5)*1.6,139-j*step,1,chip(j,j===n-1),Math.sin(j)*1.5))
+ let delta=last?(last[0]==i?'-':last[1]==i?'+':''):''
+ el.innerHTML=S(300,229,portrait(i)+stack+T(names[i]+'  '+n+' BTC',150,187,21,284)+(delta?T(delta+last[2],141,10,15):'')+(target===i?P('M10 185L20 197L39 173',4):''))
+ el.setAttribute('aria-label',(i?'Send to ':'')+names[i]+' '+n+' BTC')
+ if(i)el.setAttribute('aria-pressed',target==i)
+ })
+ label('target','TO '+names[target],15)
+ document.querySelectorAll('.num').forEach((b,i)=>{b.disabled=balances[0]<i+1;b.setAttribute('aria-pressed',amount===i+1)})
+ q('#send').disabled=busy||balances[0]<amount
+ feed()
+}
+function pay(f,t,v){
+ if(v>balances[f]||f===t)return
+ balances[f]-=v;balances[t]+=v;pending.push(last=[f,t,v]);if(feedOffset)feedOffset++
+ amount=Math.min(amount,Math.max(1,balances[0]))
+}
+function auto(){
+ const pool=[1,2,3].filter(i=>balances[i]>1)
+ let f=pick(pool),to=balances[0]<4?0:pick(pool.length<3?[1,2,3].filter(i=>balances[i]<=1):[1,2,3].filter(i=>i!==f))
+ pay(f,to,Math.min(pick([1,2,3]),balances[f]-1))
+}
+async function seal(){
+ let b={n:blocks.length+1,time:start+minute*60000,prev:blocks.at(-1)?.hash||zero,tx:pending}
+ b.hash=await hash(b);blocks.push(b);pending=[]
+}
+async function tick(){
+ if(paused||busy||document.hidden||q('dialog').open)return
+ minute++
+ if([2,9,16].includes(minute%20)){auto();wallets()}
+ if(minute%20===0){busy=true;await seal();busy=false;if(offset)offset++;wallets()}
+ clock()
+ if(minute%20===0)chain(!offset)
+ else if(!offset) {
+ const c=q('#chain'),old=c.lastElementChild,active=old===document.activeElement
+ const next=paper({prev:blocks.at(-1).hash,tx:pending},true)
+ old.replaceWith(next);if(active)next.focus({preventScroll:true})
+ }
+}
+async function reset(){
+ if(busy)return
+ busy=true;clearInterval(timer);blocks=[];balances=[10,10,10,10];paused=false;offset=0;amount=1;target=1;last=null;feedOffset=0
+ minute=-20;pending=[[1,2,2],[2,3,1]];await seal()
+ minute=0;pending=[[3,1,1],[2,1,1]];await seal()
+ busy=false;wallets();clock();chain(true);timer=setInterval(tick,1000)
+}
+const dialog=q('dialog')
+let feedOffset=0
+const pageSize=5
+q('#payOlder').onclick=()=>{feedOffset+=pageSize;feed()}
+q('#payLatest').onclick=()=>{feedOffset=0;feed()}
+label('credit','PROFESSOR SY TRUONG',13)
+function feed(){
+ const list=q('#feed')
+ list.replaceChildren()
+ let skip=feedOffset
+ q('#payLatest').disabled=feedOffset===0
+ q('#payOlder').disabled=true
+ for(let i=blocks.length;i>=0;i--){
+ const b=blocks[i]||{tx:pending}
+ if(skip>=b.tx.length){skip-=b.tx.length;continue}
+ for(const x of b.tx.slice().reverse()){
+ if(skip){skip--;continue}
+ if(list.children.length===pageSize){q('#payOlder').disabled=false;return}
+ const el=document.createElement('button');el.className='entry'
+ const words=[names[x[0]]+' PAID '+names[x[1]],x[2]+' BTC',b.n?'BLOCK '+String(b.n).padStart(2,'0'):'PENDING']
+ el.setAttribute('aria-label',words.join(' '))
+ words.forEach((word,i)=>{const d=document.createElement('div');ink(d,word,[14,15,13][i]);d.style.maxWidth='96%';el.append(d)})
+ el.onclick=()=>inspect(b,!b.n,x)
+ list.append(el)
+ 
+ }}
+}
+function inspect(b,open,selected){
+ label('stage',open?'PENDING PAYMENTS':'BLOCK '+b.n+'  '+stamp(b.time),15)
+ q('#rows').replaceChildren()
+ b.tx.forEach(x=>{
+ const r=document.createElement('div')
+ r.innerHTML=S(344,48,G(5,6,1,row(x))+(selected===x?P('M4 45Q150 42 338 45',2):''))
+ r.setAttribute('aria-label',txName(x));q('#rows').append(r)
+ })
+ q('#comparison').innerHTML=open?'':S(410,40,T('PREV HASH  '+short(b.prev),101,12,14)+T('HASH  '+short(b.hash),308,12,14))
+ dialog.showModal()
+}
+label('recent','RECENT PAYMENTS',16)
+q('h1').innerHTML=S(446,84,G(-23,0,.44,bitcoin)+T('BITCOIN BLOCKCHAIN',268,30,23,337))
+for(const [key,t] of Object.entries({reset:'RESET',older:'< OLDER',latest:'LATEST >',payOlder:'< OLDER',payLatest:'LATEST >',send:'SEND BTC',close:'CLOSE'})){
+ A['<']='M10 1L1 8L10 15';A['>']='M0 1L9 8L0 15'
+ label(key,t,key==='send'?17:key==='reset'?15:12)
+}
+
+q('#older').onclick=()=>{const c=q('#chain');if(c.scrollLeft>1){c.scrollBy({left:-c.querySelector('button').offsetWidth-42});return}offset=Math.min(blocks.length-2,offset+1);chain();q('#chain').scrollLeft=0}
+q('#latest').onclick=()=>{offset=0;chain(true)}
+q('#pause').onclick=()=>{paused=!paused;clock()}
+q('#reset').onclick=reset
+q('#close').onclick=()=>dialog.close()
+document.querySelectorAll('.num').forEach((b,i)=>{b.innerHTML=S(40,38,T(String(i+1),20,9,19));b.setAttribute('aria-label',(i+1)+' BTC');b.onclick=()=>{amount=i+1;wallets()}})
+q('#send').onclick=()=>{if(!busy){pay(0,target,amount);offset=0;wallets();chain(true)}}
+reset()
+</script></html>
