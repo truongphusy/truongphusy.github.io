@@ -10,6 +10,7 @@ function label(text){
 }
 const esc=t=>t.replaceAll('&','&amp;')
 let pages=[]
+const simulations=new Set()
 function visit(dir,id,parent,title,icon){
  const children=[]
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
@@ -22,18 +23,16 @@ function visit(dir,id,parent,title,icon){
   if(!art||!Number.isFinite(info.order))throw Error('Check icon or order in '+path)
   const child=id+'_'+entry.name
   const name=label(info.title)
-  children.push({child,name,order:info.order,art:art[1]})
-  visit(path,child,id,name,art[1])
- }
- if(id==='home'){
-  const child='home_cryptocurrency', name=label('Cryptocurrency Education')
-  const art=SyArt.pen('M73 88C75 44 161 34 191 62L217 45L212 78L225 95L246 96V122L222 123Q216 133 201 137L198 157H174L170 145Q142 151 116 143L110 157H87L89 133Q65 118 73 88ZM72 92C37 93 49 61 61 75S42 99 35 79M114 60Q133 54 158 60M229 98V122M237 106V112M203 93v3M115 23a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M134 11v24M140 16c-11 -6 -16 4 -6 7s5 13 -6 7')+SyArt.hatch(107,129,23,9)+SyArt.hatch(88,113,5,10)
-  children.push({child,name,order:1000,art})
-  pages.push('<section hidden id="'+child+'" data-parent="home"><header><h1 tabindex="-1" aria-label="'+name+'">'+line(name)+'</h1></header><nav aria-label="'+name+'" style="max-width:360px;margin:auto;grid-template-columns:1fr"><a href="inflation.html" aria-label="Inflation">'+tile(art,'','INFLATION')+'</a></nav></section>')
+  const page=info.page
+  if(page!==undefined){
+   if(!/^[a-z0-9-]+\.html$/.test(page)||page==='index.html'||!fs.existsSync(page))throw Error('Check page in '+path)
+   simulations.add(page)
+  }else visit(path,child,id,name,art[1])
+  children.push({child,name,order:info.order,art:art[1],page})
  }
  children.sort((a,b)=>a.order-b.order||a.child.localeCompare(b.child))
- const links=children.map(c=>'<a href="#'+c.child+'" aria-label="'+esc(c.name)+'">'+tile(c.art,'',c.name)+'</a>').join('')
- const body=parent?read(dir+'/index.html').replace(/<p>([^<>]+)<\/p>/g,(_,s)=>'<p aria-label="'+esc(label(s))+'">'+line(label(s))+'</p>').replace(/<a href="(https:\/\/[^"<> ]+)">([^<>]+)<\/a>/g,(_,url,text)=>{
+ const links=children.map(c=>'<a href="'+(c.page||'#'+c.child)+'" aria-label="'+esc(c.name)+'">'+tile(c.art,'',c.name)+'</a>').join('')
+ const body=parent&&fs.existsSync(dir+'/index.html')?read(dir+'/index.html').replace(/<p>([^<>]+)<\/p>/g,(_,s)=>'<p aria-label="'+esc(label(s))+'">'+line(label(s))+'</p>').replace(/<a href="(https:\/\/[^"<> ]+)">([^<>]+)<\/a>/g,(_,url,text)=>{
   const name=label(text)
   const w=name.length*14+38
   const mark=svg(w,30,txt(name,w/2-12,7,16,w)+group(w-24,8,.42,arrow))
@@ -47,5 +46,4 @@ visit('content','home','','SY TRUONG','')
 const result=read('template.html').replace('/*GRID*/',()=>read('sy.css')).replace('/*ART*/',()=>read('sy-art.js')).replace('<!--PAGES-->',()=>pages.join('\n'))
 fs.mkdirSync('_site',{recursive:true})
 fs.writeFileSync('_site/index.html',result)
-fs.copyFileSync('inflation.html','_site/inflation.html')
-fs.copyFileSync('digital-money.html','_site/digital-money.html')
+for(const page of simulations)fs.copyFileSync(page,'_site/'+page)
