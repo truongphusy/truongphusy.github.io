@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Mining | Professor Sy Truong</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#111}main{width:min(96%,1080px);margin:auto;padding:18px 0 32px;text-align:center}
+svg{width:100%;display:block}button{background:none;border:0;color:inherit;cursor:pointer;padding:0;min-height:42px;touch-action:manipulation}button:disabled{opacity:.34;cursor:default}button:focus-visible{outline:2px dashed;outline-offset:3px}
+header{display:grid;align-items:center;grid-template-columns:1fr 1.5fr 1fr}h1{width:min(100%,356px);margin:auto}#clock{width:min(100%,196px);justify-self:start}
+nav,.speed,.controls{display:flex;justify-content:center;align-items:center;gap:16px}nav{justify-self:end}.speed{gap:8px}.speed button{width:44px}
+#players{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6%}#players>div{min-width:0}
+#buy{display:block;width:min(330px,96%);margin:32px auto 0}#buy:disabled{opacity:1}
+#buy{margin-bottom:44px}h2,footer{margin:auto}#events{width:min(100%,590px);margin:18px auto 8px;min-height:132px}.controls{gap:28px;margin:0 auto 15px}
+.entry{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px}.entry div{min-width:0}.entry div:last-child{flex-shrink:0}
+@media(max-width:760px){main{padding-top:8px}header{grid-template-columns:1fr 1fr;row-gap:4px}h1{grid-column:1/-1;grid-row:1;width:min(85%,300px)}#clock{width:min(100%,170px)}nav{gap:8px}.speed button{width:40px}#players{grid-template-columns:repeat(2,1fr);gap:34px 4%;max-width:510px;margin:auto}#buy{margin:18px auto 0;width:min(280px,95%)}#events{padding:0 6px}#buy{margin-bottom:34px}}
+h2{margin-top:48px}.controls{margin-bottom:30px}
+</style>
+<main><header><div id="clock" role="img"></div><h1 aria-label="Bitcoin Mining, Proof of Work"></h1><nav><button id="pause"></button><button id="reset"></button></nav></header>
+<div class="speed" role="group" aria-label="Simulation speed"><button></button><button></button><button></button></div>
+<button id="buy" aria-label="Buy one mining rig for 2 BTC"></button>
+<section id="players" aria-label="Miners"></section>
+<h2></h2><div id="events"></div>
+<div class="controls"><button id="older"></button><button id="latest"></button></div>
+<footer></footer></main>
+<script>
+window.SyArt = (() => {
+const pen=(d,w=2.7,f='none')=>'<path d="'+d+'" stroke-width="'+w+'" fill="'+f+'"/>'
+const group=(x,y,s,body,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+body+'</g>'
+const svg=(w,h,c)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" stroke="#111" fill="none" stroke-linejoin="round" stroke-linecap="round">'+c+'</svg>'
+const alphabet={
+m:'M1 16V6L1 9Q5 2 5 10V16V9Q10 2 10 10V16',A:'M0 16L5 0Q7 6 10 16M2 11L8 10',B:'M1 16V0C12 -1 11 7 2 7Q15 7 9 14Q7 16 1 16',C:'M10 2C-2 -8 -3 24 10 14',D:'M1 0L1 16C14 16 13 0 1 0',E:'M10 0L1 0L0 16H10M1 8L8 7',F:'M1 16V0H10M2 8L8 7',G:'M10 2C0 -7 -4 19 6 16Q11 15 10 8H6',H:'M0 0L0 16M10 0L9 16M0 8L10 7',I:'M1 0H9M5 0V16M1 16H9',J:'M2 0H10M8 1V12Q6 20 0 13',K:'M1 0L0 16M10 0L1 9L10 16',L:'M1 0L0 16L10 16',M:'M0 16L1 0L5 10L10 0L11 16',N:'M0 16V0L10 16V0',O:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0',P:'M1 16V0C13 -2 13 10 1 9',Q:'M5 0C-2 0 -2 17 5 16C12 16 12 0 5 0M6 12L11 17',R:'M1 16V0C14 -1 12 9 1 8L10 16',S:'M10 2C3 -4 -5 5 5 8C16 12 6 20 0 14',T:'M0 0H10M5 1L4 16',U:'M0 0Q-2 17 5 16Q11 17 10 0',V:'M0 0L5 16L10 0',W:'M0 0L2 16L6 6L9 16L11 0',X:'M0 0L10 16M10 0L0 16',Y:'M0 0L5 8L10 0M5 8V16',Z:'M0 0L10 0L0 16H10',
+0:'M5 0C-1 0 -1 16 5 16C12 16 11 0 5 0',1:'M1 4L6 0V16M1 16H10',2:'M0 4C3 -5 19 0 0 16H10',3:'M0 2C9 -4 13 6 4 7C15 7 10 20 0 14',4:'M7 0L0 10H10M8 5V16',8:'M5 8C-9 0 18 -5 5 8C-10 19 19 19 5 8','+':'M0 8H10M5 3V13','-':'M1 8L9 8','=':'M0 6H10M0 11H10','/':'M10 0L0 16','·':'M5 8L5 9','?':'M1 3Q4 -2 9 2Q12 6 5 9V11M5 15V16','&':'M10 10Q4 20 1 14C-2 10 12 4 7 1C0 -3 -2 6 11 16'}
+function txt(str,x,y,h=16,limit=296){
+let s=Math.min(h/16,limit/(str.length*14-4))
+return group(x-(str.length*14-4)*s/2,y,s,[...str].map((c,i)=>c==' '?'':group(i*14,Math.sin(i*7)*.48,1,pen(alphabet[c],1.88),Math.cos(i*11)*2.7)).join(''))}
+function line(t,h=18){let w=t.length*14+14;return svg(w,26,txt(t,w/2,5,16,w))}
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const hatch=(x,y,n,h,step=3)=>many(n,i=>pen('M'+(x+i*step)+' '+(y+Math.sin(i))+'l'+(-h*.46)+' '+h,1.1))
+const arrow=pen('M3 17Q21 14 48 16M36 6L49 16L36 24',3.4)
+Object.assign(alphabet,{
+"5":"M10 0H2L1 7C13 2 13 21 0 14","6":"M9 1Q1 -2 1 11C1 19 11 17 10 11Q9 5 1 9","7":"M0 0H10L3 16","9":"M9 7C-2 15 -2 -2 6 0Q13 1 6 16",
+".":"M5 15V16","'":"M5 0L4 4","%":"M0 16L10 0M2 0C-1 0 -1 5 2 5S5 0 2 0M8 11C5 11 5 16 8 16S11 11 8 11",
+"²":"M1 1C7 -6 11 0 1 6H9","ε":"M10 5C1 1 -2 10 6 10C-3 10 0 20 10 15","y":"M0 4L5 15M10 4L3 21","x":"M0 5L10 16M10 5L0 16","b":"M1 0V16M1 9C12 -4 13 23 1 15","c":"M10 6C0 0 -4 21 10 15"})
+const shade=(x,y,n)=>hatch(x,y,n,5,4)
+const oval=(x,y,w,h,f='white')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+f+'" stroke-width="2.1"/>'
+const drop=(x,y,s=1)=>group(x,y,s,pen('M0 0C-2 8 -14 17 -7 24C1 33 13 24 7 14Z',2.3,'white')+pen('M-4 17Q-6 21 -2 23',1.4))
+function tube(x,y,s,id='',level=57,style=0){
+let t=pen('M-19 2L-18 104C-18 132 18 132 18 104L19 2',2.9,'white')+oval(0,1,21,4)+pen('M-12 11L-12 45M13 23L13 56',1.3)
+if(level)t+=pen('M-17 '+level+'q15 5 34 0',2)+hatch(-7,level+6,8,14)+pen('M-13 87Q-15 111 -8 114',1.4)
+if(style==1)t+=many(7,i=>oval(10*Math.sin(i*4),68+7*i,2+i%3,3,'#333'))
+if(style==2)t+=pen('M-16 58q15 4 32 0M-16 61q14 4 32 0M-16 64q15 4 32 0',2.5)
+return group(x,y,s,t+txt(id,0,17,18,29))}
+const mortar=pen('M53 76Q55 126 111 150L103 163Q148 170 198 163L190 149Q243 126 249 76Z',3,'white')+oval(151,76,98,19)+pen('M71 78Q86 71 94 78L110 70L124 79L139 72L167 83L193 77L226 81Q157 101 71 78Z',2,'white')+pen('M145 89Q144 75 163 66L220 5C240 -8 258 11 242 25L180 80L175 90Q160 94 145 89Z',3,'white')+pen('M179 72L232 24M68 99Q84 133 117 140',1.6)+hatch(200,101,11,23)+shade(104,169,26)+txt('FOOD',146,111,15)
+const rack=(labels)=>labels.map((v,i)=>tube(150+(i-(labels.length-1)/2)*Math.min(60,265/labels.length),23,labels.length>5?.81:1.05,v)).join('')+pen('M20 93L280 92V105L20 106ZM24 106L23 158L277 157V105M20 158V166H280V157Z',2.4,'white')+shade(25,170,64)
+function bean(x,y,s,k,a){return group(x,y,s,pen('M-16 -4C-12 -16 7 -14 15 -4C23 6 12 18 3 10Q0 5 -6 8C-14 11 -20 3 -16 -4Z',2,k===2?'#171717':'white')+pen('M-6 5Q0 1 5 6',1.4,k==2?'white':'none')+(k===0?hatch(-8,-8,7,10):k===3?pen('M-13 -2l5 -4 2 4 -3 3ZM0 -9l5 1 -2 4ZM7 -2l5 2 -3 4ZM9 7l3 1 -1 2Z',1,'black'):k===2?'<path d="M-11 -4Q-7 -9 0 -8" stroke="white" stroke-width="2"/>':''),a)}
+function field(n){return pen('M24 150L79 40L228 39L277 151L24 150',2.4)+many(4,i=>group([24,79,228,277][i],[150,40,39,151][i],1,pen('M-3 8L-4 -21L0 -30L4 -21L3 8Z',2,'white')+pen('M-3 -21H3M1 -20L1 7',1.2)))+many(n,i=>{let y=49+Math.floor(i/10)*13+4*Math.sin(i*213);return bean(150+(i%10-4.5)*(15+(y-40)*.07)+Math.sin(i*51)*3,y,.32,i%4,i*133)})+hatch(36,155,57,5,4)}
+
+const osmosis=pen('M51 19L57 147Q151 163 244 148L251 19L265 10L42 11ZM53 60Q105 53 147 61T248 60',3)+pen('M148 14L150 152M155 14L157 152',1.8)+many(14,i=>oval(74+i%4*19,79+Math.floor(i/4)*19,3,3,'black'))+many(4,i=>oval(184+i%2*35,90+Math.floor(i/2)*36,3,3,'black'))+group(182,56,1.1,arrow,180)+shade(60,157,46)
+const plate=pen('M34 34L268 33L285 142L20 143ZM20 143L22 158L283 157L285 142',3,'white')+many(24,i=>oval(53+(i%6)*39,49+Math.floor(i/6)*26,13,9))+hatch(38,147,80,8)+shade(34,162,59)
+const leaf=pen('M48 164C116 121 179 66 240 15M80 142Q66 63 148 44Q218 26 248 7Q241 145 80 142Z',3)+many(5,i=>group(98+i*26,128-i*21,[.72,.81,.74,.56,.34][i],pen('M-1 -2Q-2 -26 9 -48M2 0Q33 5 59 -4',2.1),-5))+many(15,i=>pen('M'+(93+i*5)+' '+(128-i*4)+'l-2 -16',1.1))
+const yeast=many(5,i=>group([78,139,218,106,188][i],[62,54,73,135,132][i],1,oval(0,0,29,33)+oval(0,1,24,27)+oval(-6,4,9,11)+oval(18,-27,14,15)+oval(19,-27,9,10)+hatch(10,1,4,13),[30,-40,22,-75,90][i]))
+const helix=many(2,j=>group(0,0,1,pen('M25 45C75 45 78 137 147 137S221 45 275 45',4),0).replace('translate(0 0) rotate(0) scale(1)',j?'translate(300 182) rotate(180)':'translate(0 0)'))+many(23,i=>{let x=29+11*i,h=44*Math.cos((x-25)*Math.PI/125);return pen('M'+x+' '+(91-h)+'v'+2*h,2.1)})
+const gel=pen('M49 16L249 15L253 154L46 155ZM46 155L53 164H257L253 154',3)+many(5,i=>group(62+i*38,28,1,pen('M0 0h22v10H0Z',2)+[0,1,2,3].map(j=>pen('M2 '+(22+j*26+Math.round(9*Math.sin(i*2+j)))+'h18',5)).join('')))+shade(55,167,51)
+const dish=oval(150,102,113,62)+oval(150,84,113,62)+oval(150,84,104,54)+many(3,i=>group([100,159,206][i],[81,107,68][i],1,oval(0,0,26-i*3,17-i*2)+oval(0,0,8,5,'#333')))+many(29,i=>oval(150+94*Math.cos(i*.83),84+45*Math.sin(i*.83),1.4,1.4,'black'))+shade(109,166,21)
+const cell=oval(150,90,103,77)+oval(150,90,97,71)+many(2,i=>many(3,j=>pen('M'+(70+i*160)+' 90L150 '+(48+42*j),1.5)))+many(3,i=>group(150,48+i*42,1,pen('M-12 -13L12 13M-11 13L11 -13',6),i*14-15))+oval(70,90,5,5,'black')+oval(230,90,5,5,'black')
+const talk=pen('M151 134L104 169M150 134L198 169M151 134V169M42 11H259V132H42Z',3,'white')+pen('M34 7H267V18H34ZM37 130H264V139H37Z',3,'white')+group(36,38,.44,dish)+pen('M171 41V110H244M182 108V90H194V109M203 109V53H215V109M225 109V74H237V109',2.7)
+const icons=[field(80),mortar,osmosis,rack(['A','B','C']),plate,leaf,yeast,helix,gel,dish,cell,talk]
+
+function tile(art,top,bottom){
+  return svg(342,217,group(51,1,.80,art)+txt(top,171,151,15,310)+txt(bottom,171,180,19,319))
+}
+return {pen,group,svg,alphabet,txt,line,many,hatch,shade,oval,drop,tube,arrow,tile,icons};
+})();
+const {pen:P,group:G,svg:S,txt:T,hatch:H,many:M,alphabet:A,line:L}=SyArt
+Object.assign(A,{'$':'M10 3C3 -3 -5 6 5 8C16 10 8 20 0 14M5 -2L5 18',',':'M5 15L3 19','%':'M0 16L10 0M2 1a2 2 0 1 0 .1 0M8 11a2 2 0 1 0 .1 0'})
+const O=(x,y,r,b=r,w=2.7,f='white')=>P('M'+(x-r)+' '+y+'a'+r+' '+b+' 2 1 0 '+2*r+' .3a'+r+' '+b+' 2 1 0 -'+2*r+' -.3',w,f)
+function ink(el,t,size=14){el.innerHTML=L(t);el.setAttribute('aria-label',t);el.style.width=(t.length+1)*size*.875+'px';el.style.maxWidth='100%'}
+A['#']='M3 0L1 16M9 0L7 16M0 6L11 5M0 11L11 10'
+const q=s=>document.querySelector(s),names=['YOU','ALICE','BOB','CHARLIE'],pick=a=>a[Math.floor(Math.random()*a.length)],id=n=>'#'+String(n).padStart(3,'0')
+const outline=d=>P(d,3.25,'white'),fine=d=>P(d,1.85)
+function portrait(i){
+const shirt=outline('M9 162Q11 126 26 120L53 109L83 109Q119 118 123 133L129 163Q71 166 9 162Z')+fine('M27 141L31 163M108 139L105 163')+H(113,142,5,18)+outline('M54 91L53 109Q68 135 84 109L82 88Z')+fine('M46 113Q67 148 91 112')+H(59,99,6,8)
+const face=outline('M25 67Q12 56 15 74Q18 87 29 84C38 117 92 123 105 83Q120 82 119 66Q118 58 108 64C114 -4 18 -1 25 67Z')+fine('M21 70L25 76M113 69L109 75M44 58Q49 54 55 57M79 56Q85 53 90 57M66 68L63 78L69 79M56 88Q67 98 80 86')+O(50,67,2,3,2,'#111')+O(84,66,2,3,2,'#111')+H(90,82,4,6)+H(37,81,4,5)
+const hair=[
+outline('M25 68Q15 53 22 35C12 20 39 10 57 11Q91 4 109 31L111 61L104 65L99 41Q50 34 30 49L31 63Z')+outline('M22 35Q80 16 124 35Q130 42 117 45Q61 36 22 45Z')+fine('M65 12Q48 17 48 28M78 14Q89 19 91 29')+H(28,24,6,8),
+outline('M24 66C10 18 48 5 70 13Q119 5 110 64L104 68Q101 44 72 33Q59 51 29 54L29 66Z')+fine('M37 44Q58 39 66 26M78 26Q99 31 104 47')+H(29,30,5,13)+H(96,28,4,9),
+outline('M26 70Q15 55 22 42Q9 39 15 32L30 27L25 13L49 20L60 6L69 17Q101 2 100 26Q119 26 109 61L103 68L98 44Q65 53 35 42Z')+H(36,30,7,12)+fine('M68 37Q88 34 91 24')+O(49,68,16,13,3,'none')+O(85,67,16,13,3,'none')+fine('M65 65L69 65M33 65L23 62M101 64L110 61'),
+outline('M25 67Q11 59 18 46Q3 32 24 29Q18 11 42 17Q56 1 68 15Q87 2 94 19Q113 12 111 32Q126 44 111 52L104 67L98 47Q87 52 79 40Q64 55 53 42Q39 52 33 45Z')+fine('M30 35Q28 23 43 27M57 32Q56 19 69 25M86 32Q93 24 99 36')+H(24,44,4,9)
+]
+return (i===1?outline('M20 132Q7 123 17 65Q5 17 58 12Q114 4 116 63L124 116Q127 139 101 132Z')+H(25,89,4,31)+H(112,87,3,29):'')+shirt+face+hair[i]+(i===3?fine('M46 117L55 140L68 127L80 140L92 115M68 128V162')+O(74,149,2):'')
+}
+const bitcoin=`<g transform="translate(141 94) rotate(-12) scale(1)"><g transform="translate(17 0) rotate(0) scale(1)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="3.25" fill="white"/></g><path d="M3.3470137125016777 -82.65811009662413l17 0" stroke-width="1.45" fill="none"/><path d="M9.888045390146239 -81.58109186245218l17.841470984807895 0.3941919592312734" stroke-width="1.45" fill="none"/><path d="M16.31437305268915 -79.77799930826326l17.90929742682568 0.5943644134169221" stroke-width="1.45" fill="none"/><path d="M22.568802178933613 -77.26488001530835l17.14112000805987 0.5019933831216337" stroke-width="1.45" fill="none"/><path d="M28.595668150139407 -74.06410082546344l16.243197504692073 0.1625434729847214" stroke-width="1.45" fill="none"/><path d="M34.34133166690548 -70.20414877562314l16.04107572533686 -0.2569096016976906" stroke-width="1.45" fill="none"/><path d="M39.75465614064562 -65.71937756216371l16.720584501801074 -0.5499129287493802" stroke-width="1.45" fill="none"/><path d="M44.78746281085821 -60.6497017919494l17.656986598718788 -0.5722515916556831" stroke-width="1.45" fill="none"/><path d="M49.39495953763156 -55.040241741058026l17.989358246623382 -0.3129306012521471" stroke-width="1.45" fill="none"/><path d="M53.536139453118 -48.94092178288459l17.412118485241756 0.10041342018168414" stroke-width="1.45" fill="none"/><path d="M57.17414592396582 -42.40602605962548l16.45597888911063 0.46433440893473343" stroke-width="1.45" fill="none"/><path d="M60.276600576531905 -35.49371535168122l16.000009793449298 0.5997120951484387" stroke-width="1.45" fill="none"/><path d="M62.81589146543993 -28.26550944485557l16.463427081999566 0.4399141920439753" stroke-width="1.45" fill="none"/><path d="M64.76941882077509 -20.78573960229948l17.42016703682664 0.06359250705069411" stroke-width="1.45" fill="none"/><path d="M66.1197961867573 -13.120976014216705l17.99060735569487 -0.3440291231942537" stroke-width="1.45" fill="none"/><path d="M66.8550051617522 -5.339435321047588l17.650287840157116 -0.5823211701224908" stroke-width="1.45" fill="none"/><path d="M66.96850236242913 2.4896265168071423l16.712096683334934 -0.5339973626201" stroke-width="1.45" fill="none"/><path d="M66.45927766008148 10.29653059924307l16.038602508120444 -0.2228424608628541" stroke-width="1.45" fill="none"/><path d="M65.33186317080447 18.01179523088584l16.249012753228325 0.1979944954042692" stroke-width="1.45" fill="none"/><path d="M63.596292919517225 25.566754310396526l17.149877209662954 0.5213794537285413" stroke-width="1.45" fill="none"/><path d="M61.268013536821 32.89416846096383l17.912945250727628 0.588143795664187" stroke-width="1.45" fill="none"/><path d="M58.367746783494006 39.92882346290287l17.836655638536055 0.3654264131299754" stroke-width="1.45" fill="none"/><path d="M54.92130512615954 46.60811066229045l16.991148690709597 -0.03715220235363439" stroke-width="1.45" fill="none"/><path d="M50.95936200550955 52.87258418998245l16.15377959582483 -0.4214446713464226" stroke-width="1.45" fill="none"/><path d="M46.51717884170397 58.66649003174538l16.094421637993378 -0.5983039732644478" stroke-width="1.45" fill="none"/><path d="M41.63429120660663 63.938262240761595l16.867648249902228 -0.48068075710682445" stroke-width="1.45" fill="none"/><path d="M36.354156955934215 68.64098187620108l17.762558450479602 -0.12646863954011492" stroke-width="1.45" fill="none"/><path d="M30.723769452954265 72.73279458329142l17.956375928404505 0.28999077220077757" stroke-width="1.45" fill="none"/><path d="M24.793239326053012 76.17728309841043l17.270905788307868 0.5637180333419588" stroke-width="1.45" fill="none"/><path d="M18.615348482544075 78.9437913638942l16.336366115787033 0.5599858201001762" stroke-width="1.45" fill="none"/><path d="M12.245080348009726 81.00769736792819l16.011968375907138 0.28063111100565535" stroke-width="1.45" fill="none"/><path d="M5.739130512059189 82.35063228123776l16.595962354676935 -0.1368489656481167" stroke-width="1.45" fill="none"/><path d="M-0.8445978642273717 82.96064394025476l17.55142668124169 -0.4869725984189846" stroke-width="1.45" fill="none"/><g transform="translate(0 0) rotate(0) scale(1)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="3.25" fill="white"/></g><g transform="translate(0 0) rotate(0) scale(0.93)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="1.6" fill="white"/></g><g transform="translate(0 0) rotate(0) scale(0.81)"><path d="M-1 -83 C45 -84 70 -47 70 -1 C71 43 45 83 1 83 C-41 84 -70 47 -70 1 C-71 -43 -44 -82 -1 -83Z" stroke-width="2.9" fill="white"/></g><g transform="translate(1 0) rotate(19) scale(1)"><path d="M-33 -33 L-19 -33 L-19 -46 L-12 -46 L-12 -33 L-4 -33 L-4 -46 L3 -46 L3 -33 C29 -34 34 -11 19 -3 C42 3 35 34 3 33 L3 46 L-4 46 L-4 33 L-12 33 L-12 46 L-19 46 L-19 33 L-34 33 L-32 24 Q-23 25 -23 20 L-23 -20 Q-23 -25 -33 -24 Z" stroke-width="1.85" fill="#111"/><path d="M-9 -24 C19 -26 19 -5 -9 -6 Z M-9 3 C24 1 24 25 -9 24 Z" stroke-width="1.1" fill="white"/></g><path d="M-16.12202943923401 65.84735140380805l-3 6" stroke-width="1.1" fill="none"/><path d="M-20.18057205476965 64.2951136541008l-3 6" stroke-width="1.1" fill="none"/><path d="M-24.13162015107193 62.40039937238323l-3 6" stroke-width="1.1" fill="none"/><path d="M-27.954127941409567 60.17330100797961l-3 6" stroke-width="1.1" fill="none"/><path d="M-31.62773432620258 57.62568149853698l-3 6" stroke-width="1.1" fill="none"/><path d="M-35.13287134914556 54.771111080499246l-3 6" stroke-width="1.1" fill="none"/><path d="M-38.45086842854709 51.624795005425774l-3 6" stroke-width="1.1" fill="none"/><path d="M-41.56405180868307 48.20349254718299l-3 6" stroke-width="1.1" fill="none"/><path d="M-44.45583870142319 44.52542773142797l-3 6" stroke-width="1.1" fill="none"/><path d="M-47.11082561667228 40.6101922628956l-3 6" stroke-width="1.1" fill="none"/><path d="M-49.51487041112287 36.47864116756005l-3 6" stroke-width="1.1" fill="none"/><path d="M-51.65516761827511 32.15278170554633l-3 6" stroke-width="1.1" fill="none"/><path d="M-49 -13 Q-44 -47 -17 -58 M45 22 Q40 42 25 50" stroke-width="1.3" fill="none"/></g>`;
+Object.assign(A,{'<':'M10 1L1 8L10 15','>':'M0 1L9 8L0 15'})
+const label=(sel,t,size)=>ink(q(sel),t,size)
+const fan=O(0,0,29,29,2.7)+O(0,0,25,25,1.7)+M(7,i=>G(0,0,1,
+ P('M-4 -6Q-12 -15 -4 -23Q4 -25 9 -20Q-2 -16 4 -6Z',1.75,'white')+P('M-5 -19L-1 -22M-6 -15L3 -22',1.1),i*360/7))+O(0,0,7,7,2.2)+O(0,0,2,2,1.2)
+const rig=outline('M6 25L46 5L182 7L183 75L146 96L6 94Z')+
+ P('M6 25L145 26L182 7M145 26L146 96',2.8)+
+ fine('M16 25L52 9L120 10M74 24L110 6M151 31L179 16L179 67L151 83Z')+
+ M(8,i=>P('M'+(91+i*5)+' 21l20 -10',1.45))+
+ M(6,i=>P('M155 '+(35+i*6)+'l20 -11',2.1))+
+ H(17,89,30,4,4)+G(42,58,1,fan)+G(109,59,1,fan)+
+ M(4,i=>O(i%2?139:12,i<2?31:86,1.5,1.5,1.5))+
+ outline('M42 17L48 10L76 10L70 17Z')+fine('M51 14L55 14M61 14L65 14')+
+ P('M165 75C197 91 198 44 209 57Q212 61 207 67',3.1)+
+ G(205,66,1,outline('M-4 0H6L8 9H-6Z')+P('M-3 10V15M4 10V15',2.4),26)
+q('h1').innerHTML=S(370,87,G(-23,1,.45,bitcoin)+T('BITCOIN MINING',229,18,25,278)+T('PROOF OF WORK',229,54,13,278))
+label('#reset','RESET',15);label('h2','RECENT ACTIVITY',16)
+label('#older','< OLDER',12);label('#latest','LATEST >',12)
+label('footer','PROFESSOR SY TRUONG',13)
+const players=names.map(()=>{let el=document.createElement('div');el.setAttribute('role','img');q('#players').append(el);return el})
+const speeds=[...document.querySelectorAll('.speed button')]
+const total=()=>rigs.reduce((a,b)=>a+b,0)
+function miner(i){
+ const r=rigs[i],count=Math.min(r,3),chance=Number((100*r/total()).toFixed(1))+'%'
+ let art=portrait(i)+M(count,j=>G(146,107-48*j,.60,rig))+
+ (r>3?G(248,1,1,P('M-4 0H49V22H-4Z',1.7,'white')+T('x'+r,22,5,12,44)):'')+
+ T(names[i],71,187,20,136)+T(coins[i]+' BTC',216,187,19,143)+
+ fine('M14 221Q155 223 284 220')+
+ T(r+(r===1?' RIG':' RIGS'),69,239,15,126)+T('HASH RATE '+100*r,211,239,14,162)+
+ T(chance+' HASH SHARE',150,277,17,284)
+ if(winner===i)art+=G(139,14,.78,P('M-10 8L0 18L18 -5',4))
+ players[i].innerHTML=S(300,306,art)
+ players[i].setAttribute('aria-label',names[i]+', '+coins[i]+' BTC, '+r+' rigs, hash rate '+100*r+', '+chance+' hash share')
+}
+function drawTime(){
+ const seconds=Math.ceil((20000-elapsed)/speed/1000)
+ const face=O(34,34,28,29,3)+M(12,i=>G(34,34,1,P('M0 -24V-20',2),30*i))+
+ G(34,34,1,P('M0 0V-18',2.7),360*elapsed/20000)+O(34,34,2)
+ const msg=paused?'PAUSED':'NEXT BLOCK'
+ q('#clock').innerHTML=S(194,69,face+T(msg,130,13,13)+T(seconds+' SEC',130,37,16))
+ q('#clock').setAttribute('aria-label',msg+' '+seconds+' seconds')
+}
+function controls(){
+ label('#pause',paused?'RESUME':'PAUSE',15)
+ speeds.forEach((e,i)=>{
+ e.setAttribute('aria-label',(i+1)+' times speed')
+ e.setAttribute('aria-pressed',speed===i+1)
+ e.innerHTML=S(48,40,T((i+1)+'x',24,10,16)+(speed===i+1?P('M9 34Q25 32 39 33',2.4):''))
+ })
+ drawTime()
+}
+let coins,rigs,elapsed,speed,paused,winner,purchase,events,offset,round
+function activity(){
+ const list=q('#events');list.replaceChildren()
+ for(const [title,amount] of events.slice(offset,offset+3)){
+ const row=document.createElement('div');row.className='entry';row.setAttribute('role','img')
+ row.setAttribute('aria-label',title+' '+amount)
+ for(const word of [title,amount]){let el=document.createElement('div');ink(el,word,14);row.append(el)}
+ list.append(row)
+ }
+ q('#older').disabled=offset+3>=events.length;q('#latest').disabled=!offset
+}
+function render(){
+ players.forEach((el,i)=>miner(i))
+ const ready=coins[0]>=2
+ q('#buy').disabled=!ready
+ q('#buy').innerHTML=S(352,84,G(3,11,.59,rig)+T('BUY MINING RIG',238,16,17,216)+T('COST 2 BTC',238,48,16)+(ready?P('M137 74Q240 70 339 72',2.7):''))
+ activity()
+}
+function record(i,mined){
+ const title=names[i]+(mined?' MINED A BLOCK':' BOUGHT A RIG'),amount=mined?'+1 BTC':'-2 BTC'
+ events.unshift([title,amount])
+ if(offset)offset++
+}
+function buy(i){
+ if(coins[i]<2)return
+ coins[i]-=2;rigs[i]++;record(i,false)
+}
+function choose(random){
+ // First two rounds use raw hash shares. The third is a guided win.
+ if(round===3)return 0
+ if(round>3){
+ const share=rigs[0]/total()
+ // Taper the bonus near 100% so opponents always have a chance.
+ const boosted=share+Math.min(.15*share,(1-share)/2)
+ if(random<boosted)return 0
+ random=share+(1-share)*(random-boosted)/(1-boosted)
+ }
+ let ticket=random*total()
+ for(let i=0;i<4;i++){ticket-=rigs[i];if(ticket<0)return i}
+ return 3
+}
+function advance(ms){
+ if(paused)return
+ elapsed+=ms*speed
+ if(elapsed>=20000){
+ elapsed-=20000
+ round++;winner=choose(Math.random());coins[winner]++
+ purchase=winner!==0&&coins[winner]>=2?winner:null
+ record(winner,true);render()
+ }else if(elapsed>=10000&&purchase!==null){
+ buy(purchase);purchase=null;render()
+ }
+ drawTime()
+}
+function reset(){
+ coins=[1,1,1,1];rigs=[1,1,1,1];elapsed=0;speed=1;paused=false;winner=purchase=null;events=[];offset=0;round=0
+ controls();render()
+}
+q('#pause').onclick=()=>{paused=!paused;controls()}
+q('#reset').onclick=reset
+q('#buy').onclick=()=>{buy(0);offset=0;render()}
+q('#older').onclick=()=>{offset+=3;activity()}
+q('#latest').onclick=()=>{offset=0;activity()}
+speeds.forEach((b,i)=>b.onclick=()=>{speed=i+1;controls()})
+reset()
+let before=performance.now()
+document.addEventListener('visibilitychange',()=>before=performance.now())
+setInterval(()=>{
+ const now=performance.now(),delta=now-before;before=now
+ if(!document.hidden&&!paused)advance(Math.min(delta,1000))
+},250)
+</script></html>
