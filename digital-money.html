@@ -207,7 +207,20 @@ q('#title').setAttribute('aria-label','Goofy Coin, Digital Money')
 q('#title').style.width='min(100%,279px)';q('#title').style.margin='auto'
 q('#title').innerHTML=S(279,72,T('GOOFY COIN',139.5,8,29)+T('DIGITAL MONEY',139.5,49,15));ink(q('#recent'),'RECENT PAYMENTS',17)
 ink(q('#reset'),'RESET',14);ink(q('#copy'),'COPY',15);ink(q('#send'),'SEND',15)
-ink(q('footer'),'GOOFYCOIN  ·  NARAYANAN ET AL  ·  CH 1',10)
+const credit=['BITCOIN AND CRYPTOCURRENCY TECHNOLOGIES','NARAYANAN ET AL','PROFESSOR SY TRUONG']
+function renderCredit(){
+ const f=q('footer'),n=f.parentElement.clientWidth
+ f.setAttribute('aria-label',credit.join(' · '))
+ f.style.width='100%'
+ f.replaceChildren()
+ const lines=n>=720?[credit.join('  ·  ')]:[credit[0],credit.slice(1).join('  ·  ')]
+ for(const t of lines){
+ const d=document.createElement('div')
+ ink(d,t,10);d.style.margin='0 auto';f.append(d)
+ }
+}
+renderCredit()
+window.addEventListener('resize',renderCredit)
 q('footer').setAttribute('role','note')
 q('footer').title='Adapted from Bitcoin and Cryptocurrency Technologies, Arvind Narayanan et al., section 1.5 (2016)'
 q('#pause').onclick=()=>{paused=!paused;labels();schedule()}
