@@ -45,5 +45,15 @@ function visit(dir,id,parent,title,icon){
 visit('content','home','','SY TRUONG','')
 const result=read('template.html').replace('/*GRID*/',()=>read('sy.css')).replace('/*ART*/',()=>read('sy-art.js')).replace('<!--PAGES-->',()=>pages.join('\n'))
 fs.mkdirSync('_site',{recursive:true})
-fs.writeFileSync('_site/index.html',result)
-for(const page of simulations)fs.copyFileSync(page,'_site/'+page)
+const counter='<script data-goatcounter="https://truongphusy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+const menuTracking=`<script>
+window.goatcounter={path:()=>current.id==='home'?'/':'/#'+current.id}
+window.addEventListener('hashchange',()=>window.goatcounter?.count?.())
+</script>`
+function publish(name,html,extra=''){
+ const end=html.lastIndexOf('</html>')
+ const at=end<0?html.length:end
+ fs.writeFileSync('_site/'+name,html.slice(0,at)+extra+counter+html.slice(at))
+}
+publish('index.html',result,menuTracking)
+for(const page of simulations)publish(page,read(page))
